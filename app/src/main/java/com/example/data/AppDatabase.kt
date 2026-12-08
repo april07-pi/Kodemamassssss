@@ -12,12 +12,13 @@ import androidx.room.RoomDatabase
         LessonStep::class,
         QuizQuestion::class,
         UserProgress::class,
+        BuildProject::class,
         CodingChallenge::class,
         DiscussionPost::class,
         MentorChat::class,
         PersonEntity::class
     ],
-    version = 3,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -26,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lessonStepDao(): LessonStepDao
     abstract fun quizDao(): QuizDao
     abstract fun progressDao(): ProgressDao
+    abstract fun buildProjectDao(): BuildProjectDao
     abstract fun challengeDao(): ChallengeDao
     abstract fun discussionDao(): DiscussionDao
     abstract fun chatDao(): ChatDao
@@ -35,15 +37,16 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        fun getDatabase(context: Context): AppDatabase {
+        fun getDatabase(context: Context): AppDatabase = getInstance(context)
+
+        fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "kodemamas_database"
-                )
-                .fallbackToDestructiveMigration(dropAllTables = true)
-                .build()
+                    "kodemamas_db"
+                ).fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

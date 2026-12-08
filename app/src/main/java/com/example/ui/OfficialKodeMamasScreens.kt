@@ -41,9 +41,42 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.*
+
+@Composable
+fun AutoFitText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxFontSize: TextUnit = 13.sp,
+    minFontSize: TextUnit = 7.5.sp,
+    fontWeight: FontWeight? = null,
+    textAlign: TextAlign? = null,
+    maxLines: Int = 2,
+    lineHeightMultiplier: Float = 1.2f
+) {
+    var fontSize by remember(text, maxFontSize, maxLines) { mutableStateOf(maxFontSize) }
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontSize = fontSize,
+        lineHeight = (fontSize.value * lineHeightMultiplier).sp,
+        fontWeight = fontWeight,
+        textAlign = textAlign,
+        maxLines = maxLines,
+        softWrap = maxLines > 1,
+        overflow = TextOverflow.Ellipsis,
+        onTextLayout = { result ->
+            if ((result.hasVisualOverflow || result.didOverflowWidth || result.didOverflowHeight) && fontSize.value > minFontSize.value) {
+                fontSize = (fontSize.value - 0.5f).coerceAtLeast(minFontSize.value).sp
+            }
+        }
+    )
+}
 
 // ---------------------------------------------------------------------------------
 // ARTWORK: CUSTOM VECTOR ART & ILLUSTRATIONS (Compose Canvas)
@@ -715,6 +748,7 @@ fun MentorshipCollaborationIllustration(modifier: Modifier = Modifier) {
 @Composable
 fun KodeMamasOnboardingView(
     langCode: String = "en",
+    onSelectLanguage: (String) -> Unit = {},
     onBeginClick: () -> Unit
 ) {
     Box(
@@ -800,8 +834,42 @@ fun KodeMamasOnboardingView(
                             text = com.example.ui.theme.Localization.translate("sisterhood_mamas", langCode),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFFFDE68A)
+                            color = Color(0xFFFDE68A),
+                            textAlign = TextAlign.Center,
+                            lineHeight = 15.sp
                         )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // 1-Tap Language Selector Chips right on Welcome screen
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("onboarding_language_row"),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp)
+                ) {
+                    items(com.example.ui.theme.Localization.languages) { lang ->
+                        val isSelected = lang.code == langCode
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) Color(0xFFFA4D89) else Color(0xFF1F0933),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) Color(0xFFFDE68A) else Color(0xFF4C1780)
+                            ),
+                            modifier = Modifier.clickable { onSelectLanguage(lang.code) }
+                        ) {
+                            Text(
+                                text = lang.displayName,
+                                color = if (isSelected) Color.White else Color(0xFFE2E8F0),
+                                fontSize = 11.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -923,7 +991,7 @@ fun KodeMamasOnboardingView(
                     onClick = onBeginClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(54.dp)
+                        .heightIn(min = 54.dp)
                         .clip(RoundedCornerShape(27.dp))
                         .testTag("onboarding_begin_button"),
                     colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
@@ -931,23 +999,29 @@ fun KodeMamasOnboardingView(
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxWidth()
+                            .heightIn(min = 54.dp)
                             .background(
                                 Brush.horizontalGradient(
                                     colors = listOf(Color(0xFFE02885), Color(0xFFFA4D89), Color(0xFFFF758C))
                                 )
-                            ),
+                            )
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            Text(
+                            AutoFitText(
                                 text = com.example.ui.theme.Localization.translate("get_started", langCode),
                                 color = Color.White,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
+                                maxFontSize = 17.sp,
+                                minFontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
@@ -988,31 +1062,39 @@ fun KodeMamasHomeView(
     onStartProject: () -> Unit,
     onOpenShowcase: () -> Unit,
     onOpenSettings: () -> Unit,
-    onNavigateToAiChat: () -> Unit = {}
+    onNavigateToAiChat: () -> Unit = {},
+    onOpenLanguagePicker: () -> Unit = {}
 ) {
     val userProfile by viewModel.userProfile.collectAsState()
     val langCode by viewModel.currentLanguageCode.collectAsState()
-    val allLessons by viewModel.allLessons.collectAsState()
     val progressList by viewModel.allProgress.collectAsState()
-    val completedCount = allLessons.count { lesson ->
-        progressList.any { it.lessonId == lesson.id && it.isCompleted }
-    }
-    val completedIds = remember(progressList) {
-        progressList.filter { it.isCompleted }.map { it.lessonId }.toSet()
-    }
-    val activeLesson = remember(allLessons, completedIds) {
-        allLessons.firstOrNull { it.id !in completedIds } ?: allLessons.firstOrNull()
-    }
-    val totalCount = allLessons.size.coerceAtLeast(1)
-    val progressPercent = ((completedCount.toFloat() / totalCount.toFloat()) * 100).toInt()
-    val progressFraction = (completedCount.toFloat() / totalCount.toFloat()).coerceIn(0f, 1f)
-    val remainingCount = (allLessons.size - completedCount).coerceAtLeast(0)
+    val allLessons by viewModel.allLessons.collectAsState()
+    val activeLesson by viewModel.currentActiveLesson.collectAsState()
     var selectedCategory by remember { mutableStateOf("Web Dev") }
+
+    // Dynamic Weekly Progress Calculation:
+    // Starts at 0% when the user hasn't completed or started any lessons, and increases dynamically as the user starts & progresses!
+    val weeklyTarget = 10
+    val completedLessonsCount = progressList.count { it.isCompleted }
+    val inProgressCount = progressList.count { !it.isCompleted && (it.currentStepIndex > 0 || it.quizCompleted) }
+
+    val partialProgress = if (completedLessonsCount == 0 && (inProgressCount > 0 || activeLesson != null)) {
+        0.05f // Give immediate encouraging progress as soon as user starts their first lesson
+    } else if (inProgressCount > 0) {
+        (inProgressCount * 0.04f).coerceAtMost(0.08f)
+    } else {
+        0f
+    }
+
+    val weeklyProgressFraction = ((completedLessonsCount.toFloat() / weeklyTarget.toFloat()) + partialProgress).coerceIn(0f, 1f)
+    val weeklyProgressPercent = (weeklyProgressFraction * 100).toInt()
+    val lessonsToGo = (weeklyTarget - completedLessonsCount).coerceAtLeast(0)
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFF0C0219))
+            .statusBarsPadding()
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(top = 16.dp, bottom = 88.dp)
@@ -1024,11 +1106,12 @@ fun KodeMamasHomeView(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = com.example.ui.theme.Localization.translate("hello_mama", langCode),
                         color = Color.White,
-                        fontSize = 24.sp,
+                        fontSize = 23.sp,
+                        lineHeight = 28.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Spacer(modifier = Modifier.height(3.dp))
@@ -1036,6 +1119,7 @@ fun KodeMamasHomeView(
                         text = com.example.ui.theme.Localization.translate("ready_future", langCode),
                         color = Color(0xFFC4B5DC),
                         fontSize = 13.sp,
+                        lineHeight = 18.sp,
                         fontWeight = FontWeight.Normal
                     )
                 }
@@ -1044,8 +1128,39 @@ fun KodeMamasHomeView(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // 1-Tap Language Switcher Pill
+                    val currentLangDisplay = com.example.ui.theme.Localization.languages
+                        .find { it.code == langCode }?.displayName ?: "EN"
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color(0xFF1B0630),
+                        border = BorderStroke(1.dp, Color(0xFFFBBF24).copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .heightIn(min = 38.dp)
+                            .widthIn(max = 108.dp)
+                            .clickable { onOpenLanguagePicker() }
+                            .testTag("home_language_pill")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(text = "🇿🇦", fontSize = 12.sp)
+                            AutoFitText(
+                                text = currentLangDisplay,
+                                color = Color(0xFFFDE68A),
+                                maxFontSize = 11.sp,
+                                minFontSize = 8.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                        }
+                    }
+
                     // Notification Bell with badge
                     Box(
                         modifier = Modifier
@@ -1107,6 +1222,7 @@ fun KodeMamasHomeView(
                 border = BorderStroke(1.dp, Color(0xFF38105B)),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clickable { onNavigateToCourse() }
                     .testTag("weekly_progress_card")
             ) {
                 Column(
@@ -1149,10 +1265,12 @@ fun KodeMamasHomeView(
                             text = com.example.ui.theme.Localization.translate("weekly_progress", langCode),
                             color = Color.White,
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
+                            lineHeight = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
                         )
                         Text(
-                            text = "$progressPercent%",
+                            text = "${weeklyProgressPercent}%",
                             color = Color(0xFFFA4D89),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -1161,7 +1279,7 @@ fun KodeMamasHomeView(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Gradient Progress Bar (Starts from 0 and fills dynamically)
+                    // Gradient Progress Bar
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1169,10 +1287,10 @@ fun KodeMamasHomeView(
                             .clip(RoundedCornerShape(4.dp))
                             .background(Color(0xFF2A0A47))
                     ) {
-                        if (progressFraction > 0f) {
+                        if (weeklyProgressFraction > 0f) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(progressFraction)
+                                    .fillMaxWidth(weeklyProgressFraction.coerceIn(0.02f, 1f))
                                     .fillMaxHeight()
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(
@@ -1189,25 +1307,98 @@ fun KodeMamasHomeView(
                     // Lessons completed sub-row
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = if (completedCount == 0) "0 modules completed (Start learning!)" else "$completedCount of ${allLessons.size} completed",
+                            text = com.example.ui.theme.Localization.getLessonsCompletedText(completedLessonsCount, langCode),
                             color = Color(0xFFC4B5DC),
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = "$remainingCount to go",
+                            text = com.example.ui.theme.Localization.getLessonsToGoText(lessonsToGo, langCode),
                             color = Color(0xFFC4B5DC),
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
             }
         }
 
-        // 3. Continue Learning Section
+        // 2b. Quick 3-Step Start Here Guide
         item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = com.example.ui.theme.Localization.translate("start_here_guide", langCode),
+                    color = Color(0xFFFDE68A),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val quickSteps = listOf(
+                        Triple("🗣️", com.example.ui.theme.Localization.translate("step1_lang", langCode), onOpenLanguagePicker),
+                        Triple("📖", com.example.ui.theme.Localization.translate("step2_lesson", langCode)) {
+                            viewModel.openNextRecommendedLesson()
+                        },
+                        Triple("💻", com.example.ui.theme.Localization.translate("step3_build", langCode), onStartProject)
+                    )
+                    quickSteps.forEach { (emoji, label, action) ->
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color(0xFF1A062F),
+                            border = BorderStroke(1.dp, Color(0xFF4C1780)),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .heightIn(min = 56.dp)
+                                .clickable { action() }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text(text = emoji, fontSize = 14.sp)
+                                AutoFitText(
+                                    text = label,
+                                    color = Color.White,
+                                    maxFontSize = 11.sp,
+                                    minFontSize = 7.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 2,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Continue Learning Section (Smart Next Recommended Lesson)
+        item {
+            val completedIdsSet = remember(progressList) {
+                progressList.filter { it.isCompleted }.map { it.lessonId }.toSet()
+            }
+            val inProgressIdsSet = remember(progressList) {
+                progressList.filter { !it.isCompleted && it.currentStepIndex > 0 }.map { it.lessonId }.toSet()
+            }
+            val nextLesson = remember(allLessons, completedIdsSet, inProgressIdsSet) {
+                allLessons.firstOrNull { it.id in inProgressIdsSet }
+                    ?: allLessons.firstOrNull { it.isUnlocked && it.id !in completedIdsSet }
+                    ?: allLessons.firstOrNull()
+            }
+            val nextLessonId = nextLesson?.id ?: "html_1"
+
             Column {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1218,7 +1409,9 @@ fun KodeMamasHomeView(
                         text = com.example.ui.theme.Localization.translate("continue_learning", langCode),
                         color = Color.White,
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
                     Text(
                         text = com.example.ui.theme.Localization.translate("view_all", langCode),
@@ -1239,8 +1432,8 @@ fun KodeMamasHomeView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            if (activeLesson != null) {
-                                viewModel.startLesson(activeLesson)
+                            if (nextLesson != null) {
+                                viewModel.startLesson(nextLesson)
                             } else {
                                 onNavigateToCourse()
                             }
@@ -1275,7 +1468,7 @@ fun KodeMamasHomeView(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = com.example.ui.theme.Localization.getLessonTitle(activeLesson?.id ?: "html_1", langCode),
+                                text = com.example.ui.theme.Localization.getLessonTitle(nextLessonId, langCode),
                                 color = Color.White,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
@@ -1284,24 +1477,31 @@ fun KodeMamasHomeView(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = com.example.ui.theme.Localization.getLessonSubtitle(activeLesson?.id ?: "html_1", langCode),
+                                text = com.example.ui.theme.Localization.getLessonSubtitle(nextLessonId, langCode),
                                 color = Color(0xFFC4B5DC),
                                 fontSize = 12.sp,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
 
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        // Dynamic activity-driven percentage pill indicator (starts from 0%)
+                        val nextProgress = progressList.firstOrNull { it.lessonId == nextLessonId }
+                        val nextPercent = when {
+                            nextProgress?.isCompleted == true -> 100
+                            nextProgress != null && nextProgress.currentStepIndex > 0 -> ((nextProgress.currentStepIndex.toFloat() / 3f) * 100).toInt().coerceIn(10, 90)
+                            else -> 0
+                        }
+
+                        // Progress pill indicator
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = Color(0xFF2E094E),
                             border = BorderStroke(1.dp, Color(0xFFFA4D89).copy(alpha = 0.5f))
                         ) {
                             Text(
-                                text = if (completedCount == 0) "0% (Start)" else "$progressPercent%",
+                                text = "${nextPercent}%",
                                 color = Color(0xFFFA4D89),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
@@ -1384,7 +1584,9 @@ fun KodeMamasHomeView(
                         ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                                modifier = Modifier
+                                    .widthIn(min = 76.dp, max = 126.dp)
+                                    .padding(horizontal = 12.dp, vertical = 12.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -1405,6 +1607,10 @@ fun KodeMamasHomeView(
                                     text = name,
                                     color = if (isSelected) Color.White else Color(0xFFC4B5DC),
                                     fontSize = 11.sp,
+                                    lineHeight = 14.sp,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                 )
                             }
@@ -1433,7 +1639,7 @@ fun KodeMamasHomeView(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f, fill = false)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Box(
                                 modifier = Modifier
@@ -1454,17 +1660,19 @@ fun KodeMamasHomeView(
                                 )
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f, fill = false)) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = com.example.ui.theme.Localization.translate("mama_ruth_ai", langCode),
                                     color = Color.White,
-                                    fontSize = 16.sp,
+                                    fontSize = 15.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = com.example.ui.theme.Localization.translate("gemini_search_subtitle", langCode),
                                     color = Color(0xFFFDE68A),
                                     fontSize = 11.sp,
+                                    lineHeight = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -1474,7 +1682,8 @@ fun KodeMamasHomeView(
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = Color(0xFF10B981).copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.6f))
+                            border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.6f)),
+                            modifier = Modifier.widthIn(max = 120.dp)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -1487,11 +1696,13 @@ fun KodeMamasHomeView(
                                         .background(Color(0xFF10B981))
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text(
+                                AutoFitText(
                                     text = com.example.ui.theme.Localization.translate("online_status", langCode).uppercase(),
                                     color = Color(0xFF34D399),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black
+                                    maxFontSize = 10.sp,
+                                    minFontSize = 7.5.sp,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -1542,26 +1753,25 @@ fun KodeMamasHomeView(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(44.dp)
+                                .heightIn(min = 46.dp)
                                 .background(
                                     Brush.horizontalGradient(
                                         listOf(Color(0xFFE02885), Color(0xFFFA4D89), Color(0xFFFBBF24))
                                     ),
                                     RoundedCornerShape(20.dp)
-                                ),
+                                )
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = com.example.ui.theme.Localization.translate("ask_in_language", langCode),
-                                    color = Color.White,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                            AutoFitText(
+                                text = com.example.ui.theme.Localization.translate("ask_in_language", langCode),
+                                color = Color.White,
+                                maxFontSize = 13.sp,
+                                minFontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
                         }
                     }
                 }
@@ -1798,7 +2008,7 @@ fun KodeMamasCourseDetailView(
                         color = Color(0xFFF3E8FF)
                     ) {
                         Text(
-                            text = "WEB DEVELOPMENT",
+                            text = com.example.ui.theme.Localization.translate("cat_web_dev", langCode).uppercase(),
                             color = Color(0xFF7C22CE),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -1810,7 +2020,7 @@ fun KodeMamasCourseDetailView(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Text(
-                        text = "Introduction to\nWeb Development",
+                        text = com.example.ui.theme.Localization.translate("web_dev_title", langCode),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF111827),
@@ -1820,7 +2030,7 @@ fun KodeMamasCourseDetailView(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = "Learn the fundamentals of HTML, CSS and JavaScript to build beautiful websites.",
+                        text = com.example.ui.theme.Localization.translate("web_dev_subtitle", langCode),
                         fontSize = 13.sp,
                         color = Color(0xFF4B5563),
                         textAlign = TextAlign.Center,
@@ -1835,7 +2045,7 @@ fun KodeMamasCourseDetailView(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
@@ -1843,7 +2053,7 @@ fun KodeMamasCourseDetailView(
                             color = Color(0xFFF3F4F6)
                         ) {
                             Text(
-                                text = "📄 ${allLessons.size} Lessons",
+                                text = "📄 ${allLessons.size} " + com.example.ui.theme.Localization.translate("lessons_stat", langCode),
                                 fontSize = 11.sp,
                                 color = Color(0xFF374151),
                                 fontWeight = FontWeight.Medium,
@@ -1855,7 +2065,7 @@ fun KodeMamasCourseDetailView(
                             color = Color(0xFFF3F4F6)
                         ) {
                             Text(
-                                text = "🌱 Beginner",
+                                text = "🌱 " + com.example.ui.theme.Localization.translate("beginner_level", langCode),
                                 fontSize = 11.sp,
                                 color = Color(0xFF374151),
                                 fontWeight = FontWeight.Medium,
@@ -1888,7 +2098,7 @@ fun KodeMamasCourseDetailView(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = "What you'll learn",
+                            text = com.example.ui.theme.Localization.translate("what_you_will_learn", langCode),
                             color = Color(0xFF111827),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
@@ -1896,11 +2106,11 @@ fun KodeMamasCourseDetailView(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         val learningPoints = listOf(
-                            "Build and structure web pages with HTML & CSS",
-                            "Add interactivity with JavaScript & Python automation",
-                            "Native Android Apps with Jetpack Compose (Mobile Dev)",
-                            "Harness Gemini AI & Data Analytics for township businesses",
-                            "Design accessible UI/UX with African color palettes"
+                            com.example.ui.theme.Localization.translate("what_you_will_learn_1", langCode),
+                            com.example.ui.theme.Localization.translate("what_you_will_learn_2", langCode),
+                            com.example.ui.theme.Localization.translate("what_you_will_learn_3", langCode),
+                            com.example.ui.theme.Localization.translate("what_you_will_learn_4", langCode),
+                            com.example.ui.theme.Localization.translate("what_you_will_learn_5", langCode)
                         )
 
                         learningPoints.forEach { point ->
@@ -1954,7 +2164,7 @@ fun KodeMamasCourseDetailView(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "START LEARNING",
+                                    text = com.example.ui.theme.Localization.translate("start_learning_btn", langCode),
                                     color = Color(0xFFFDE68A),
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Black,
@@ -1962,14 +2172,20 @@ fun KodeMamasCourseDetailView(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Lesson 1: Adding Style with CSS",
+                                    text = "${com.example.ui.theme.Localization.translate("step", langCode)} 1: " + com.example.ui.theme.Localization.getLessonTitle("css_2", langCode),
                                     color = Color.White,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
+                                val html1Progress = progressList.firstOrNull { it.lessonId == "html_1" }
+                                val html1Percent = when {
+                                    html1Progress?.isCompleted == true -> 100
+                                    html1Progress != null && html1Progress.currentStepIndex > 0 -> ((html1Progress.currentStepIndex.toFloat() / 3f) * 100).toInt().coerceIn(10, 90)
+                                    else -> 0
+                                }
                                 Text(
-                                    text = "60% Complete",
+                                    text = "${html1Percent}% " + com.example.ui.theme.Localization.translate("complete_suffix", langCode),
                                     color = Color.White.copy(alpha = 0.85f),
                                     fontSize = 12.sp
                                 )
@@ -2000,26 +2216,37 @@ fun KodeMamasCourseDetailView(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color(0xFFF3F4F6))
                         .padding(4.dp)
                 ) {
-                    listOf("About", "Curriculum", "Reviews").forEach { tab ->
-                        val isSelected = selectedCourseTab == tab
+                    val tabLabels = mapOf(
+                        "About" to com.example.ui.theme.Localization.translate("tab_about", langCode),
+                        "Curriculum" to com.example.ui.theme.Localization.translate("tab_curriculum", langCode),
+                        "Reviews" to com.example.ui.theme.Localization.translate("tab_reviews", langCode)
+                    )
+                    listOf("About", "Curriculum", "Reviews").forEach { tabKey ->
+                        val isSelected = selectedCourseTab == tabKey
+                        val displayLabel = tabLabels[tabKey] ?: tabKey
                         Box(
                             modifier = Modifier
                                 .weight(1f)
+                                .fillMaxHeight()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (isSelected) Color.White else Color.Transparent)
-                                .clickable { selectedCourseTab = tab }
-                                .padding(vertical = 8.dp),
+                                .clickable { selectedCourseTab = tabKey }
+                                .padding(horizontal = 4.dp, vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = tab,
+                            AutoFitText(
+                                text = displayLabel,
                                 color = if (isSelected) Color(0xFF111827) else Color(0xFF6B7280),
-                                fontSize = 13.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                maxFontSize = 13.sp,
+                                minFontSize = 9.5.sp,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
                             )
                         }
                     }
@@ -2085,11 +2312,18 @@ fun KodeMamasCourseDetailView(
                                     }
                                 }
 
+                                Spacer(modifier = Modifier.width(8.dp))
+
                                 Text(
                                     text = if (isCompleted) com.example.ui.theme.Localization.translate("lesson_completed", langCode) else "${lesson.durationMinutes}m",
                                     color = if (isCompleted) Color(0xFF16A34A) else Color(0xFF6B7280),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontSize = 11.sp,
+                                    lineHeight = 14.sp,
+                                    textAlign = TextAlign.End,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.widthIn(max = 104.dp)
                                 )
                             }
                         }
@@ -2108,11 +2342,16 @@ fun KodeMamasCourseDetailView(
 fun KodeMamasMentorshipProgramView(
     viewModel: MainViewModel,
     onBackClick: () -> Unit,
-    onJoinProgram: () -> Unit
+    onJoinProgram: () -> Unit,
+    onOpenSettings: () -> Unit = {}
 ) {
     var isFavorite by remember { mutableStateOf(false) }
+    var selectedSection by remember { mutableIntStateOf(0) } // 0: Program & Profile, 1: Career Roadmap & Mentors
+    var bookedMentorId by remember { mutableStateOf<String?>(null) }
     val currentPlan by viewModel.currentPlanTier.collectAsState()
     val langCode by viewModel.currentLanguageCode.collectAsState()
+    val userProfile by viewModel.userProfile.collectAsState()
+    val completedCount by viewModel.completedLessonsCount.collectAsState()
     val context = LocalContext.current
 
     Scaffold(
@@ -2138,6 +2377,13 @@ fun KodeMamasMentorshipProgramView(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            tint = Color(0xFFFDE68A)
+                        )
+                    }
                     IconButton(onClick = { isFavorite = !isFavorite }) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
@@ -2174,24 +2420,32 @@ fun KodeMamasMentorshipProgramView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text(
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp)
+                        ) {
+                            AutoFitText(
                                 text = com.example.ui.theme.Localization.translate("monthly_price", langCode),
                                 color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.ExtraBold
+                                maxFontSize = 19.sp,
+                                minFontSize = 13.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 2
                             )
                             Text(
                                 text = com.example.ui.theme.Localization.translate("cancel_anytime", langCode),
                                 color = Color(0xFFC4B5DC),
-                                fontSize = 11.sp
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp
                             )
                         }
 
                         Button(
                             onClick = onJoinProgram,
                             modifier = Modifier
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
+                                .widthIn(max = 178.dp)
                                 .clip(RoundedCornerShape(24.dp))
                                 .testTag("join_mentorship_program_button"),
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
@@ -2199,21 +2453,25 @@ fun KodeMamasMentorshipProgramView(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxHeight()
+                                    .heightIn(min = 48.dp)
                                     .background(
                                         Brush.horizontalGradient(
                                             listOf(Color(0xFFE02885), Color(0xFFFA4D89), Color(0xFFFF758C))
                                         )
                                     )
-                                    .padding(horizontal = 20.dp),
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
+                                    AutoFitText(
                                         text = if (currentPlan == "PREMIUM") com.example.ui.theme.Localization.translate("active_member", langCode) else com.example.ui.theme.Localization.translate("join_program", langCode),
                                         color = Color.White,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold
+                                        maxFontSize = 13.5.sp,
+                                        minFontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 2,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Icon(
@@ -2246,78 +2504,292 @@ fun KodeMamasMentorshipProgramView(
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
+            contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)
         ) {
-            // Header Badge & Title
+            // Segmented Switcher: Program & Profile | Career Roadmap & 1-on-1 Mentors
             item {
-                Column {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFF2E094E),
-                        border = BorderStroke(1.dp, Color(0xFFFA4D89).copy(alpha = 0.4f))
-                    ) {
-                        Text(
-                            text = com.example.ui.theme.Localization.translate("mentorship_title", langCode).uppercase(),
-                            color = Color(0xFFFA4D89),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF1B0630))
+                        .border(1.dp, Color(0xFF38105B), RoundedCornerShape(14.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    val tabTitles = listOf(
+                        com.example.ui.theme.Localization.translate("mentorship_title", langCode),
+                        com.example.ui.theme.Localization.translate("open_roadmap", langCode)
+                    )
+                    tabTitles.forEachIndexed { idx, label ->
+                        val active = selectedSection == idx
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) Color(0xFFFA4D89) else Color.Transparent)
+                                .clickable { selectedSection = idx }
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AutoFitText(
+                                text = label,
+                                color = if (active) Color.White else Color(0xFFC4B5DC),
+                                maxFontSize = 12.sp,
+                                minFontSize = 8.5.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2
+                            )
+                        }
                     }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Text(
-                        text = com.example.ui.theme.Localization.translate("mentorship_promo_title", langCode),
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White,
-                        lineHeight = 34.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = com.example.ui.theme.Localization.translate("mentorship_tagline", langCode),
-                        color = Color(0xFFC4B5DC),
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp
-                    )
                 }
             }
 
-            // Artwork illustration of two women collaborating
-            item {
-                MentorshipCollaborationIllustration()
+            // Learner Summary Card (visible in both sections)
+            userProfile?.let { profile ->
+                item {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF18052B)),
+                        border = BorderStroke(1.dp, Color(0xFF38105B)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = profile.name,
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = com.example.ui.theme.Localization.getLessonsCompletedText(completedCount, langCode),
+                                    color = Color(0xFFFDE68A),
+                                    fontSize = 11.sp
+                                )
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("XP", color = Color(0xFFFBBF24), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    Text("${profile.xp}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text("🔥", fontSize = 10.sp)
+                                    Text("${profile.streak}d", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
-            // 3 Core Benefit Cards
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Benefit 1: 1-on-1 Mentorship
-                    MentorshipBenefitCard(
-                        icon = "💬",
-                        iconColor = Color(0xFFE02885),
-                        title = com.example.ui.theme.Localization.translate("one_on_one", langCode),
-                        description = com.example.ui.theme.Localization.translate("one_on_one_desc", langCode)
-                    )
+            if (selectedSection == 0) {
+                // Header Badge & Title
+                item {
+                    Column {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color(0xFF2E094E),
+                            border = BorderStroke(1.dp, Color(0xFFFA4D89).copy(alpha = 0.4f))
+                        ) {
+                            Text(
+                                text = com.example.ui.theme.Localization.translate("mentorship_title", langCode).uppercase(),
+                                color = Color(0xFFFA4D89),
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.sp,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
 
-                    // Benefit 2: Career Support
-                    MentorshipBenefitCard(
-                        icon = "💼",
-                        iconColor = Color(0xFF10B981),
-                        title = com.example.ui.theme.Localization.translate("careers", langCode),
-                        description = com.example.ui.theme.Localization.translate("career_support_desc", langCode)
-                    )
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                    // Benefit 3: Community Access
-                    MentorshipBenefitCard(
-                        icon = "👥",
-                        iconColor = Color(0xFFF97316),
-                        title = com.example.ui.theme.Localization.translate("community", langCode),
-                        description = com.example.ui.theme.Localization.translate("community_access_desc", langCode)
+                        Text(
+                            text = com.example.ui.theme.Localization.translate("mentorship_promo_title", langCode),
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            lineHeight = 32.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = com.example.ui.theme.Localization.translate("mentorship_tagline", langCode),
+                            color = Color(0xFFC4B5DC),
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp
+                        )
+                    }
+                }
+
+                // Artwork illustration of two women collaborating
+                item {
+                    MentorshipCollaborationIllustration()
+                }
+
+                // 3 Core Benefit Cards
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MentorshipBenefitCard(
+                            icon = "💬",
+                            iconColor = Color(0xFFE02885),
+                            title = com.example.ui.theme.Localization.translate("one_on_one", langCode),
+                            description = com.example.ui.theme.Localization.translate("one_on_one_desc", langCode)
+                        )
+                        MentorshipBenefitCard(
+                            icon = "💼",
+                            iconColor = Color(0xFF10B981),
+                            title = com.example.ui.theme.Localization.translate("careers", langCode),
+                            description = com.example.ui.theme.Localization.translate("career_support_desc", langCode)
+                        )
+                        MentorshipBenefitCard(
+                            icon = "👥",
+                            iconColor = Color(0xFFF97316),
+                            title = com.example.ui.theme.Localization.translate("community", langCode),
+                            description = com.example.ui.theme.Localization.translate("community_access_desc", langCode)
+                        )
+                    }
+                }
+            } else {
+                // Career Roadmap Stages & Free Mentor Session Booking
+                item {
+                    Text(
+                        text = com.example.ui.theme.Localization.translate("tech_roadmap", langCode),
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
                     )
+                }
+
+                item {
+                    val s1Done = completedCount >= 4
+                    val s1Status = when {
+                        s1Done -> "✅ 100%"
+                        completedCount in 1..3 -> "$completedCount / 4"
+                        else -> "0%"
+                    }
+                    RoadmapStageCard(
+                        stageNumber = "STAGE 1",
+                        title = "Frontend Foundations & Web Storefronts",
+                        description = "Master HTML5 tags, CSS layouts, and build your first interactive local business site.",
+                        statusText = s1Status,
+                        progress = (completedCount.toFloat() / 4f).coerceIn(0f, 1f),
+                        isCompleted = s1Done,
+                        color = Color(0xFF2DD4BF)
+                    )
+                }
+
+                item {
+                    val s2Done = completedCount >= 7
+                    val s2Status = when {
+                        s2Done -> "✅ 100%"
+                        completedCount in 4..6 -> "${completedCount - 4} / 3"
+                        else -> "🔒"
+                    }
+                    RoadmapStageCard(
+                        stageNumber = "STAGE 2",
+                        title = "JavaScript Interactivity & Data Logic",
+                        description = "Write calculations, cart mechanisms, and Python data scripts for household cashflow.",
+                        statusText = s2Status,
+                        progress = if (completedCount < 4) 0f else ((completedCount - 4).toFloat() / 3f).coerceIn(0f, 1f),
+                        isCompleted = s2Done,
+                        color = Color(0xFFFA4D89)
+                    )
+                }
+
+                item {
+                    val s3Done = completedCount >= 10
+                    val s3Status = when {
+                        s3Done -> "✅ 100%"
+                        completedCount in 7..9 -> "${completedCount - 7} / 3"
+                        else -> "🔒"
+                    }
+                    RoadmapStageCard(
+                        stageNumber = "STAGE 3",
+                        title = "Freelance & Flexible Tech Employment",
+                        description = "Build a capstone portfolio and freelance with local businesses and remote teams.",
+                        statusText = s3Status,
+                        progress = if (completedCount < 7) 0f else ((completedCount - 7).toFloat() / 3f).coerceIn(0f, 1f),
+                        isCompleted = s3Done,
+                        color = Color(0xFFFBBF24)
+                    )
+                }
+
+                item {
+                    Text(
+                        text = com.example.ui.theme.Localization.translate("one_on_one_mentors", langCode),
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = com.example.ui.theme.Localization.translate("book_advisory", langCode),
+                        color = Color(0xFFC4B5DC),
+                        fontSize = 12.sp
+                    )
+                }
+
+                val mentors = listOf(
+                    Triple(
+                        "m_1",
+                        "Nomsa Khumalo • Senior Frontend Engineer",
+                        "Wednesdays @ 20:00 (Post-bedtime slot)"
+                    ),
+                    Triple(
+                        "m_2",
+                        "Amina Diallo • Mobile & Offline Tech Lead",
+                        "Saturdays @ 10:00 AM (Family morning)"
+                    )
+                )
+                items(mentors) { (id, header, slot) ->
+                    val isBooked = bookedMentorId == id
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF18052B)),
+                        border = BorderStroke(1.dp, if (isBooked) Color(0xFF2DD4BF) else Color(0xFF38105B)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(text = header, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(text = "🗓️ $slot", color = Color(0xFFFDE68A), fontSize = 12.sp)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Button(
+                                onClick = {
+                                    bookedMentorId = if (isBooked) null else id
+                                    Toast.makeText(
+                                        context,
+                                        if (!isBooked) "Session booked!" else "Booking cancelled",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isBooked) Color(0xFF0D9488) else Color(0xFFFA4D89)
+                                ),
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = if (isBooked) "✓ Session Confirmed" else "Book Flexible Session",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -2426,14 +2898,15 @@ fun OfficialKodeMamasBottomBar(
                     }
                 },
                 label = {
-                    Text(
+                    AutoFitText(
                         text = label,
-                        fontSize = 9.sp,
+                        maxFontSize = 9.sp,
+                        minFontSize = 6.5.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         color = if (isSelected) Color(0xFFFA4D89) else if (route == "ai_chat") Color(0xFFFDE68A) else Color(0xFFC4B5DC).copy(alpha = 0.7f),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        lineHeightMultiplier = 1.15f
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(

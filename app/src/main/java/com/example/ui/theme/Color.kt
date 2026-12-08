@@ -2,7 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// KodeMamas Signature Palette - Official Brand Specs
+// KodeMamas Signature Palette - Official Regal Purple Design Specs
 val BrandPurplePrimary = Color(0xFF7C22CE) // Vibrant Purple
 val BrandPurpleDarkBg = Color(0xFF0C0219) // Deep Midnight Purple
 val BrandPurpleCard = Color(0xFF1B0630) // Royal Violet Card
@@ -11,7 +11,7 @@ val BrandGoldLight = Color(0xFFFDE68A) // Soft Gold Highlight
 val BrandDark = Color(0xFF0C0219)
 val BrandWhite = Color(0xFFFFFFFF)
 
-// Official 2026 KodeMamas Design Tokens
+// Official 2026 KodeMamas Purple Design Tokens
 val KodeMamasDeepBg = Color(0xFF0C0219)
 val KodeMamasSurface = Color(0xFF1B0630)
 val KodeMamasSurfaceCard = Color(0xFF1E0836)
@@ -42,5 +42,11 @@ val ThemeGoldLight = Color(0xFFFDE68A)
 val ThemeSoftBg = Color(0xFFF9FAFB) // Crisp light background
 val ThemeCardBorder = Color(0xFF3B1366) // Deep purple border
 val ThemeDarkBg = Color(0xFF0C0219) // Dark surface background
-val ThemeSurfaceDark = Color(0xFF1B0630) // Dark surface background for components
+val SlateBottomNavBg = Color(0xFF100322)
 
+// Theme colors for roadmap & code IDE
+val MamaTeal = Color(0xFF10B981)
+val MamaCoral = Color(0xFFFF6584)
+val MamaAmber = Color(0xFFFBBF24)
+val CodeBg = Color(0xFF1E1E1E)
+val CodeFunction = Color(0xFFDCDCAA)

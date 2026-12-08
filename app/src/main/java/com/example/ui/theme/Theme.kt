@@ -39,7 +39,7 @@ val LocalKodeMamasColors = staticCompositionLocalOf {
     cardBorder = KodeMamasBorder,
     textPrimary = Color.White,
     textSecondary = KodeMamasLavender,
-    bottomNavBackground = Color(0xFF100322)
+    bottomNavBackground = SlateBottomNavBg
   )
 }
 
@@ -103,7 +103,7 @@ fun MyApplicationTheme(
       brandMagenta = KodeMamasMagenta,
       brandPink = KodeMamasPink,
       brandCoral = KodeMamasCoral,
-      bottomNavBackground = Color(0xFF100322)
+      bottomNavBackground = SlateBottomNavBg
     )
   } else {
     KodeMamasColors(

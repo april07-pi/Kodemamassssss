@@ -1,11 +1,11 @@
 package com.example.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,36 +26,34 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Laptop
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,702 +61,481 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.LocalKodeMamasColors
-import com.example.ui.theme.ThemeCardBorder
-import com.example.ui.theme.ThemeGold
-import com.example.ui.theme.ThemeIndigo
-import com.example.ui.theme.ThemeSurfaceDark
+import androidx.compose.ui.viewinterop.AndroidView
+import com.example.data.BuildProject
+import com.example.ui.theme.CodeBg
+import com.example.ui.theme.CodeFunction
+import com.example.ui.theme.MamaAmber
+import com.example.ui.theme.MamaCoral
+import com.example.ui.theme.MamaTeal
 
-data class ProjectTemplate(
-    val id: String,
-    val title: String,
-    val language: String,
-    val description: String,
-    val codeSnippet: String
-)
-
-val SA_PROJECT_TEMPLATES = listOf(
-    ProjectTemplate(
-        id = "spaza_calc",
-        title = "Spaza Shop POS Calculator",
-        language = "JavaScript",
-        description = "Calculate daily bread, milk, and cool drink receipts with change computation.",
-        codeSnippet = """// Spaza Shop Point-of-Sale System
-function calculateTillReceipt(items) {
-  let subtotal = 0;
-  items.forEach(item => {
-    subtotal += item.price * item.qty;
-    console.log(`• ${'$'}{item.name} x${'$'}{item.qty} = R${'$'}{item.price * item.qty}`);
-  });
-  const vatRate = 0.15;
-  const vatAmount = subtotal * vatRate;
-  const total = subtotal;
-  console.log('---');
-  console.log(`Subtotal: R${'$'}{subtotal.toFixed(2)}`);
-  console.log(`Incl. 15% VAT: R${'$'}{vatAmount.toFixed(2)}`);
-  console.log(`Total Payable: R${'$'}{total.toFixed(2)}`);
-  return total;
-}
-
-const basket = [
-  { name: "Albany Brown Bread", price: 17.50, qty: 2 },
-  { name: "Clover Fresh Milk 2L", price: 32.00, qty: 1 },
-  { name: "Eggs 6-Pack", price: 21.00, qty: 1 }
-];
-
-calculateTillReceipt(basket);"""
-    ),
-    ProjectTemplate(
-        id = "spaza_storefront",
-        title = "Township Storefront Webpage",
-        language = "HTML",
-        description = "Mobile-friendly webpage for local community groceries.",
-        codeSnippet = """<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { font-family: sans-serif; background: #0F172A; color: #F8FAFC; padding: 20px; }
-    .card { background: #1E293B; border-radius: 12px; padding: 16px; border: 1px solid #334155; }
-    h1 { color: #FBBF24; margin-bottom: 4px; }
-    .badge { background: #6D28D9; color: white; padding: 4px 8px; border-radius: 6px; font-size: 12px; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <span class="badge">Soweto Hub</span>
-    <h1>Mama Ruth's Spaza</h1>
-    <p>Fresh daily bakery, maize meal, airtime & prepaid electricity.</p>
-    <ul>
-      <li>Airtime: Vodacom, MTN, Telkom</li>
-      <li>Fresh Milk & Bread daily at 06:00</li>
-    </ul>
-  </div>
-</body>
-</html>"""
-    ),
-    ProjectTemplate(
-        id = "kasi_crops",
-        title = "Free State Smart Crop Monitor",
-        language = "Python",
-        description = "Soil moisture and solar alert rules for community vegetable gardens.",
-        codeSnippet = """# Free State Community Garden Sensor Engine
-soil_moisture = 28  # percentage
-soil_temp = 34      # degrees Celsius
-is_windy = False
-
-print(f"Sensor Diagnostics: Soil {soil_moisture}% | Temp {soil_temp}°C")
-
-if soil_moisture < 30 and soil_temp > 30:
-    print("ACTION: High Heat Alert! Activate drip irrigation for 25 minutes.")
-elif soil_moisture >= 60:
-    print("STATUS: Soil saturation optimal. Irrigation suspended to save water.")
-else:
-    print("STATUS: Crop climate normal. Routine schedule active.")"""
-    ),
-    ProjectTemplate(
-        id = "brand_styling",
-        title = "KodeMamas Vibrant Theme",
-        language = "CSS",
-        description = "CSS variables and responsive styling for high contrast mobile reading.",
-        codeSnippet = """:root {
-  --primary: #6D28D9;
-  --accent: #FBBF24;
-  --bg-dark: #111827;
-  --text-light: #F9FAFB;
-}
-
-body {
-  background-color: var(--bg-dark);
-  color: var(--text-light);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto;
-  margin: 0;
-  padding: 16px;
-}
-
-.title {
-  color: var(--accent);
-  font-size: 24px;
-  font-weight: bold;
-}"""
-    )
-)
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
-fun BuildsTab(viewModel: MainViewModel, langCode: String) {
-    val colors = LocalKodeMamasColors.current
-    val clipboardManager = LocalClipboardManager.current
-    val editorText by viewModel.editorText.collectAsState()
-    val simulatorOutput by viewModel.simulatorOutput.collectAsState()
-    val simulatorSuccess by viewModel.simulatorSuccess.collectAsState()
+fun BuildsScreens(
+    viewModel: MainViewModel,
+    langCode: String = "en",
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val projects by viewModel.allProjects.collectAsState()
+    val starterTemplates = remember(projects) {
+        val t = projects.filter { it.isTemplate }
+        t.ifEmpty { projects }
+    }
+    val savedBuilds = remember(projects) { projects.filter { !it.isTemplate } }
 
-    var selectedLang by remember { mutableStateOf("JavaScript") }
-    var selectedTemplateId by remember { mutableStateOf<String?>("spaza_calc") }
-    var activeOutputTab by remember { mutableStateOf(0) } // 0: Output, 1: Details
-
-    // Initialize with a practical starter if empty
-    LaunchedEffect(Unit) {
-        if (editorText.isBlank()) {
-            val defaultTpl = SA_PROJECT_TEMPLATES.first()
-            selectedLang = defaultTpl.language
-            selectedTemplateId = defaultTpl.id
-            viewModel.updateEditorText(defaultTpl.codeSnippet)
-        }
+    val defaultTemplateCode = remember {
+        "<!DOCTYPE html>\n<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Mama Lerato Spaza</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FFFBF5; margin: 0; padding: 16px; color: #333; }\n    .header { background: #00796B; color: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }\n    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }\n    .card { background: white; border-radius: 12px; padding: 16px; border: 1px solid #E2E8F0; text-align: center; }\n    .price { font-size: 20px; font-weight: bold; color: #E65100; margin: 8px 0; }\n    button { background: #FF6F61; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }\n    .cart-box { background: white; border-radius: 12px; padding: 16px; margin-top: 24px; border: 2px dashed #00796B; }\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <h1 style=\"margin:0;\">🥖 Mama Lerato's Spaza</h1>\n    <p style=\"margin:4px 0 0;\">Fresh Bakes & Daily Essentials</p>\n  </div>\n  <div class=\"grid\">\n    <div class=\"card\">\n      <h3>Golden Scone</h3>\n      <div class=\"price\">R 12.00</div>\n      <button onclick=\"addToCart('Scone', 12)\">Add to Order</button>\n    </div>\n    <div class=\"card\">\n      <h3>Artisan Chai Tea</h3>\n      <div class=\"price\">R 18.00</div>\n      <button onclick=\"addToCart('Chai Tea', 18)\">Add to Order</button>\n    </div>\n    <div class=\"card\">\n      <h3>Farm Fresh Eggs (6)</h3>\n      <div class=\"price\">R 22.00</div>\n      <button onclick=\"addToCart('Eggs 6pk', 22)\">Add to Order</button>\n    </div>\n  </div>\n  <div class=\"cart-box\">\n    <h3>🛒 Your Order</h3>\n    <p id=\"cart-items\">No items yet.</p>\n    <h2 id=\"cart-total\">Total: R 0.00</h2>\n  </div>\n  <script>\n    let total = 0;\n    let items = [];\n    function addToCart(name, price) {\n      items.push(name);\n      total += price;\n      document.getElementById('cart-items').innerText = items.join(', ');\n      document.getElementById('cart-total').innerText = 'Total: R ' + total.toFixed(2);\n    }\n  </script>\n</body>\n</html>"
     }
 
-    // Quick syntax keys that mobile phone keyboards hide behind symbols menu
-    val quickSyntaxKeys = listOf("<", ">", "/", "=", "\"", "'", "{", "}", "(", ")", ";", ":", "$", "+", "-", "*")
+    var activeProjectTitle by remember { mutableStateOf("Mama's Spaza Shop Storefront") }
+    var activeTemplateResetCode by remember { mutableStateOf(defaultTemplateCode) }
+    var activeCode by remember { mutableStateOf(defaultTemplateCode) }
+
+    var selectedViewMode by remember { mutableIntStateOf(0) } // 0: Editor, 1: Computer Desktop Preview
+    var consoleLogs by remember { mutableStateOf("Server ready. Running on http://kodemamas.local:3000\nLoaded initial Spaza storefront template.") }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
-            .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .testTag("builds_screen")
     ) {
-        Spacer(modifier = Modifier.height(4.dp))
+        // 1. Header & Project Templates / Saved Builds Bar
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(
+                text = com.example.ui.theme.Localization.translate("code_studio", langCode),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = com.example.ui.theme.Localization.translate("compiler_sandbox", langCode),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+            )
 
-        // 1. BRANDED HERO BANNER
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .testTag("builds_header_card"),
-            colors = CardDefaults.cardColors(containerColor = ThemeSurfaceDark),
-            border = BorderStroke(1.dp, Color(0xFF374151))
-        ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f, fill = false)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(ThemeGold),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Code,
-                                contentDescription = null,
-                                tint = Color(0xFF111827),
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f, fill = false)) {
-                            Text(
-                                text = "KodeMamas Code Studio",
-                                color = Color.White,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 16.sp,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = "Mobile Compiler & Sandbox",
-                                color = ThemeGold,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
-                    // Zero Data / Offline pill
+            // Templates Picker
+            Text(text = com.example.ui.theme.Localization.translate("starter_templates", langCode), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.height(6.dp))
+
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(end = 16.dp)
+            ) {
+                items(starterTemplates) { proj ->
                     Surface(
-                        color = Color(0xFF10B981).copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.5f))
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (activeProjectTitle == proj.title) MamaTeal.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
+                        border = if (activeProjectTitle == proj.title) BorderStroke(1.5.dp, MamaTeal) else null,
+                        modifier = Modifier.clickable {
+                            activeProjectTitle = proj.title
+                            activeTemplateResetCode = proj.code
+                            activeCode = proj.code
+                            consoleLogs = "Loaded template: ${proj.title}\nReady to preview in simulator."
+                        }
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF10B981))
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Offline Ready",
-                                color = Color(0xFF34D399),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            Text(text = proj.title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(text = proj.category, fontSize = 11.sp, color = MamaCoral)
                         }
                     }
                 }
+            }
 
+            if (savedBuilds.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "Build and experiment with real code for township businesses, agriculture, and web pages right on your device.",
-                    color = Color.White.copy(alpha = 0.85f),
+                    text = com.example.ui.theme.Localization.translate("saved_builds", langCode),
                     fontSize = 12.sp,
-                    lineHeight = 17.sp
+                    fontWeight = FontWeight.SemiBold,
+                    color = MamaTeal
                 )
+                Spacer(modifier = Modifier.height(6.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(end = 16.dp)
+                ) {
+                    items(savedBuilds) { proj ->
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = MamaAmber.copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, MamaAmber.copy(alpha = 0.5f)),
+                            modifier = Modifier.clickable {
+                                activeProjectTitle = proj.title
+                                activeTemplateResetCode = proj.code
+                                activeCode = proj.code
+                                consoleLogs = "Loaded saved build: ${proj.title}"
+                            }
+                        ) {
+                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
+                                Text(text = proj.title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text(text = proj.category, fontSize = 10.5.sp, color = MamaAmber)
+                            }
+                        }
+                    }
+                }
             }
         }
 
-        // 2. PROJECT TEMPLATES SELECTOR
-        Column {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "African Real-World Templates",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary
-                )
-                Text(
-                    text = "Load & Edit",
-                    fontSize = 11.sp,
-                    color = ThemeIndigo,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(modifier = Modifier.height(8.dp))
+        // 2. View Mode Tabs: Editor vs Desktop Browser Preview
+        TabRow(
+            selectedTabIndex = selectedViewMode,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            Tab(
+                selected = selectedViewMode == 0,
+                onClick = { selectedViewMode = 0 },
+                text = {
+                    AutoFitText(
+                        text = com.example.ui.theme.Localization.translate("code_editor", langCode),
+                        maxFontSize = 12.5.sp,
+                        minFontSize = 9.5.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
+                    )
+                },
+                icon = { Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp)) }
+            )
+            Tab(
+                selected = selectedViewMode == 1,
+                onClick = {
+                    selectedViewMode = 1
+                    val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+                    consoleLogs = "[$time] Compiled ${activeCode.lines().size} lines of code.\n[$time] Rendered into Desktop Simulator view."
+                },
+                text = {
+                    AutoFitText(
+                        text = com.example.ui.theme.Localization.translate("emulator_preview", langCode) + " 🖥️",
+                        maxFontSize = 12.5.sp,
+                        minFontSize = 9.5.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
+                    )
+                },
+                icon = { Icon(Icons.Default.Laptop, contentDescription = null, modifier = Modifier.size(16.dp)) }
+            )
+        }
 
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(horizontal = 2.dp)
-            ) {
-                items(SA_PROJECT_TEMPLATES) { tpl ->
-                    val isSelected = selectedTemplateId == tpl.id
-                    Card(
+        // 3. Main Workspace Area
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            if (selectedViewMode == 0) {
+                // Code Editor View
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Syntax insertion bar with beginner symbol keys
+                    Row(
                         modifier = Modifier
-                            .width(220.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable {
-                                selectedTemplateId = tpl.id
-                                selectedLang = tpl.language
-                                viewModel.updateEditorText(tpl.codeSnippet)
-                            }
-                            .testTag("tpl_${tpl.id}"),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) ThemeIndigo.copy(alpha = 0.08f) else colors.surface
-                        ),
-                        border = BorderStroke(
-                            if (isSelected) 2.dp else 1.dp,
-                            if (isSelected) ThemeIndigo else colors.cardBorder
-                        )
+                            .fillMaxWidth()
+                            .background(Color(0xFF1E2632))
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
+                        val symbols = listOf("<", ">", "/", "=", "\"\"")
+                        symbols.forEach { sym ->
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MamaAmber.copy(alpha = 0.24f),
+                                modifier = Modifier.clickable { activeCode += sym }
+                            ) {
+                                Text(
+                                    text = sym,
+                                    color = MamaAmber,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontFamily.Monospace,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                        val tags = listOf("<button>", "<h1>", "<div>", "<span>", "<style>", "<script>", "alert('')")
+                        tags.forEach { tag ->
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = Color.White.copy(alpha = 0.12f),
+                                modifier = Modifier.clickable { activeCode += "\n" + tag }
+                            ) {
+                                Text(
+                                    text = tag,
+                                    color = Color.White,
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // Monospace Code Editor
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .background(CodeBg)
+                            .padding(12.dp)
+                    ) {
+                        BasicTextField(
+                            value = activeCode,
+                            onValueChange = { activeCode = it },
+                            textStyle = TextStyle(
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 13.sp,
+                                color = Color(0xFFF8F8F2),
+                                lineHeight = 18.sp
+                            ),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag("ide_code_editor")
+                        )
+                    }
+
+                    // Terminal Console Output Drawer
+                    Surface(
+                        color = Color(0xFF161A22),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(90.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Surface(
-                                    color = when (tpl.language) {
-                                        "HTML" -> Color(0xFFFF5722).copy(alpha = 0.15f)
-                                        "CSS" -> Color(0xFF1973E8).copy(alpha = 0.15f)
-                                        "JavaScript" -> ThemeGold.copy(alpha = 0.25f)
-                                        else -> Color(0xFF10B981).copy(alpha = 0.15f)
-                                    },
-                                    shape = RoundedCornerShape(6.dp)
-                                ) {
-                                    Text(
-                                        text = tpl.language,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = when (tpl.language) {
-                                            "HTML" -> Color(0xFFFF5722)
-                                            "CSS" -> Color(0xFF1973E8)
-                                            "JavaScript" -> Color(0xFF92400E)
-                                            else -> Color(0xFF047857)
-                                        }
-                                    )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(imageVector = Icons.Default.Terminal, contentDescription = null, tint = CodeFunction, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Terminal Console", color = CodeFunction, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
                                 }
-
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = "Selected",
-                                        tint = ThemeIndigo,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
+                                Text("Online/Offline Simulator", color = Color.Gray, fontSize = 10.sp)
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = tpl.title,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
-                                color = colors.textPrimary,
-                                maxLines = 1
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = tpl.description,
+                                text = consoleLogs,
+                                color = Color(0xFFD1D5DB),
                                 fontSize = 11.sp,
-                                color = colors.textSecondary,
-                                maxLines = 2,
-                                lineHeight = 15.sp
+                                fontFamily = FontFamily.Monospace,
+                                modifier = Modifier.verticalScroll(rememberScrollState())
                             )
                         }
                     }
                 }
+            } else {
+                // Desktop Computer Browser Simulator View
+                BuildDesktopSimulator(
+                    code = activeCode,
+                    url = "https://kodemamas-spaza.internal:3000",
+                    onReload = {
+                        val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+                        consoleLogs = "[$time] Reloaded desktop simulator: 200 OK."
+                    }
+                )
             }
         }
 
-        // 3. LANGUAGE TABS (HTML, CSS, JS, Python)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        // 4. Studio Action Controls Bar
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            shadowElevation = 4.dp
         ) {
-            listOf("JavaScript", "Python", "HTML", "CSS").forEach { lang ->
-                val isSelected = selectedLang == lang
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = {
+                        activeCode = activeTemplateResetCode
+                        consoleLogs = "Restored template code for $activeProjectTitle."
+                        Toast.makeText(context, com.example.ui.theme.Localization.translate("reset_code", langCode), Toast.LENGTH_SHORT).show()
+                    },
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.RestartAlt,
+                        contentDescription = com.example.ui.theme.Localization.translate("reset_code", langCode),
+                        tint = MamaAmber
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        viewModel.saveProject(
+                            title = activeProjectTitle,
+                            code = activeCode,
+                            language = "html",
+                            category = "Custom Build"
+                        )
+                        consoleLogs += "\nProject saved locally in Room database!"
+                        Toast.makeText(context, "Saved: $activeProjectTitle", Toast.LENGTH_SHORT).show()
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .weight(0.9f)
+                        .heightIn(min = 44.dp)
+                ) {
+                    Icon(imageVector = Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    AutoFitText(
+                        text = com.example.ui.theme.Localization.translate("save", langCode),
+                        maxFontSize = 13.sp,
+                        minFontSize = 9.5.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                }
+
                 Button(
                     onClick = {
-                        selectedLang = lang
-                        // If template doesn't match, load language default
-                        val matchingTpl = SA_PROJECT_TEMPLATES.firstOrNull { it.language == lang }
-                        if (matchingTpl != null) {
-                            selectedTemplateId = matchingTpl.id
-                            viewModel.updateEditorText(matchingTpl.codeSnippet)
-                        }
+                        val time = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+                        consoleLogs = "[$time] Built successfully: 0 warnings.\n[$time] Simulator live on desktop monitor."
+                        selectedViewMode = 1
                     },
+                    colors = ButtonDefaults.buttonColors(containerColor = MamaCoral),
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                     modifier = Modifier
-                        .weight(1f)
-                        .testTag("lang_tab_$lang"),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) ThemeIndigo else colors.surfaceVariant
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(vertical = 8.dp)
+                        .weight(1.3f)
+                        .heightIn(min = 44.dp)
+                        .testTag("execute_simulator_button")
                 ) {
-                    Text(
-                        text = if (lang == "JavaScript") "JS" else lang,
-                        color = if (isSelected) Color.White else colors.textPrimary,
+                    Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    AutoFitText(
+                        text = com.example.ui.theme.Localization.translate("run_code", langCode),
+                        maxFontSize = 13.sp,
+                        minFontSize = 9.5.sp,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
             }
         }
+    }
+}
 
-        // 4. SMART MOBILE CODE EDITOR
+/**
+ * Desktop Computer Monitor Frame with Traffic Lights and Address Bar
+ */
+@Composable
+fun BuildDesktopSimulator(
+    code: String,
+    url: String,
+    onReload: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE2E8F0))
+            .padding(12.dp)
+            .testTag("computer_desktop_simulator")
+    ) {
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .testTag("code_editor_card"),
-            colors = CardDefaults.cardColors(containerColor = ThemeSurfaceDark),
-            border = BorderStroke(1.dp, Color(0xFF374151))
+            modifier = Modifier.fillMaxSize(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                // Header of editor
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Monitor Window Titlebar
+                Surface(
+                    color = Color(0xFFF1F5F9),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFFEF4444),
-                            modifier = Modifier.size(8.dp)
-                        ) {}
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFFF59E0B),
-                            modifier = Modifier.size(8.dp)
-                        ) {}
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Surface(
-                            shape = CircleShape,
-                            color = Color(0xFF10B981),
-                            modifier = Modifier.size(8.dp)
-                        ) {}
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "$selectedLang LIVE SCRIPT",
-                            color = Color.White.copy(alpha = 0.7f),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
-                        )
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = {
-                                val tpl = SA_PROJECT_TEMPLATES.firstOrNull { it.id == selectedTemplateId }
-                                if (tpl != null) viewModel.updateEditorText(tpl.codeSnippet)
-                            },
-                            modifier = Modifier.size(30.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Reset",
-                                tint = ThemeGold,
-                                modifier = Modifier.size(16.dp)
-                            )
+                        // Traffic light buttons
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(Color(0xFFFF5F56)))
+                            Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(Color(0xFFFFBD2E)))
+                            Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(Color(0xFF27C93F)))
                         }
 
-                        IconButton(
-                            onClick = { viewModel.updateEditorText("") },
-                            modifier = Modifier.size(30.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear",
-                                tint = Color.White.copy(alpha = 0.6f),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
+                        Spacer(modifier = Modifier.width(16.dp))
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Mobile Code Editor Text Field
-                TextField(
-                    value = editorText,
-                    onValueChange = { viewModel.updateEditorText(it) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .testTag("code_editor_input"),
-                    textStyle = TextStyle(
-                        color = ThemeGold,
-                        fontSize = 13.sp,
-                        fontFamily = FontFamily.Monospace,
-                        lineHeight = 18.sp
-                    ),
-                    colors = TextFieldDefaults.colors(
-                        focusedTextColor = ThemeGold,
-                        unfocusedTextColor = ThemeGold,
-                        focusedContainerColor = Color(0xFF0F172A),
-                        unfocusedContainerColor = Color(0xFF0F172A),
-                        cursorColor = ThemeGold,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // QUICK SYNTAX TOOLBAR FOR MOBILE PHONE KEYBOARDS
-                Text(
-                    text = "Quick Mobile Keys (Tap to insert)",
-                    fontSize = 10.sp,
-                    color = Color.White.copy(alpha = 0.5f),
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    quickSyntaxKeys.forEach { key ->
+                        // URL Bar
                         Surface(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable {
-                                    viewModel.updateEditorText(editorText + key)
-                                },
-                            color = Color(0xFF1E293B),
-                            border = BorderStroke(1.dp, Color(0xFF334155))
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            color = Color.White,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFCBD5E1))
                         ) {
-                            Box(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                contentAlignment = Alignment.Center
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = MamaTeal,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = key,
-                                    color = ThemeGold,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    fontFamily = FontFamily.Monospace
+                                    text = url,
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF475569),
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 1
                                 )
                             }
                         }
-                    }
-                }
 
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // RUN ACTION BUTTON
-                Button(
-                    onClick = { viewModel.runSimulatorCode() },
-                    colors = ButtonDefaults.buttonColors(containerColor = ThemeGold),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .testTag("run_code_button"),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            tint = Color(0xFF111827),
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Execute in Simulator",
-                            color = Color(0xFF111827),
-                            fontWeight = FontWeight.Black,
-                            fontSize = 14.sp
-                        )
-                    }
-                }
-            }
-        }
-
-        // 5. COMPUTER MONITOR PREVIEW (DESKTOP VIEWPORT & TERMINAL)
-        Spacer(modifier = Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Computer,
-                    contentDescription = null,
-                    tint = ThemeGold,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Desktop Computer Preview",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = Color(0xFF10B981).copy(alpha = 0.15f),
-                border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.5f))
-            ) {
-                Text(
-                    text = "Live PC View",
-                    color = Color(0xFF34D399),
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                )
-            }
-        }
-
-        ComputerDesktopPreview(
-            code = editorText,
-            language = selectedLang,
-            consoleOutput = simulatorOutput,
-            title = SA_PROJECT_TEMPLATES.firstOrNull { it.id == selectedTemplateId }?.title ?: "Desktop Simulator",
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // 6. DETAILED TERMINAL & COMPILER OUTPUT DISPLAY
-        if (simulatorOutput.isNotEmpty()) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .testTag("compiler_output_card"),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (simulatorSuccess) Color(0xFFECFDF5) else Color(0xFFFEF2F2)
-                ),
-                border = BorderStroke(
-                    1.dp,
-                    if (simulatorSuccess) Color(0xFF10B981) else Color(0xFFEF4444)
-                )
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f, fill = false)
-                        ) {
-                            Icon(
-                                imageVector = if (simulatorSuccess) Icons.Default.CheckCircle else Icons.Default.Error,
-                                contentDescription = null,
-                                tint = if (simulatorSuccess) Color(0xFF059669) else Color(0xFFDC2626),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = if (simulatorSuccess) "OUTPUT GENERATED (SUCCESS)" else "COMPILER NOTICE",
-                                fontWeight = FontWeight.Black,
-                                color = if (simulatorSuccess) Color(0xFF047857) else Color(0xFFB91C1C),
-                                fontSize = 12.sp
-                            )
-                        }
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         IconButton(
-                            onClick = {
-                                clipboardManager.setText(AnnotatedString(simulatorOutput))
-                            },
+                            onClick = onReload,
                             modifier = Modifier.size(28.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Copy Output",
-                                tint = Color.Gray,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    SelectionContainer {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp)),
-                            color = Color(0xFF0F172A)
-                        ) {
-                            Text(
-                                text = simulatorOutput,
-                                color = if (simulatorSuccess) Color(0xFF34D399) else Color(0xFFFCA5A5),
-                                fontSize = 12.sp,
-                                fontFamily = FontFamily.Monospace,
-                                lineHeight = 17.sp,
-                                modifier = Modifier.padding(12.dp)
-                            )
+                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reload", modifier = Modifier.size(16.dp))
                         }
                     }
                 }
+
+                Divider(color = Color(0xFFE2E8F0))
+
+                // WebView Container
+                Box(modifier = Modifier.fillMaxSize().weight(1f)) {
+                    AndroidView(
+                        factory = { context ->
+                            WebView(context).apply {
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.loadWithOverviewMode = true
+                                settings.useWideViewPort = true
+                                webViewClient = WebViewClient()
+                                webChromeClient = WebChromeClient()
+                                loadDataWithBaseURL("https://kodemamas.local/", code, "text/html", "UTF-8", null)
+                            }
+                        },
+                        update = { webView ->
+                            webView.loadDataWithBaseURL("https://kodemamas.local/", code, "text/html", "UTF-8", null)
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
-
-        Spacer(modifier = Modifier.height(88.dp))
     }
 }

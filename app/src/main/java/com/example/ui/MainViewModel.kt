@@ -22,7 +22,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val selectedTab: StateFlow<String> = _selectedTab.asStateFlow()
 
     // Screen 1 Onboarding & Screen 3 Course Detail states
-    private val _showOnboarding = MutableStateFlow(true)
+    private val _showOnboarding = MutableStateFlow(false)
     val showOnboarding: StateFlow<Boolean> = _showOnboarding.asStateFlow()
 
     private val _showCourseDetail = MutableStateFlow(false)
@@ -45,6 +45,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _showCourseDetail.value = false
     }
 
+    fun resetLearnerProgress() {
+        viewModelScope.launch {
+            repository.resetAllProgress()
+        }
+    }
+
     // Core Database Flows
     val userProfile: StateFlow<UserProfile?> = repository.userProfile
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -54,6 +60,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val allProgress: StateFlow<List<UserProgress>> = repository.allProgress
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val completedLessonsCount: StateFlow<Int> = repository.allProgress
+        .map { list -> list.count { it.isCompleted } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    val allProjects: StateFlow<List<BuildProject>> = repository.allProjects
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun saveProject(title: String, code: String, language: String, category: String) {
+        viewModelScope.launch {
+            val proj = BuildProject(
+                id = "proj_${System.currentTimeMillis()}",
+                title = title,
+                category = category,
+                language = language,
+                code = code,
+                description = "Custom build saved from IDE",
+                isTemplate = false,
+                updatedAt = System.currentTimeMillis()
+            )
+            repository.saveProject(proj)
+        }
+    }
 
     val allChallenges: StateFlow<List<CodingChallenge>> = repository.allChallenges
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -86,9 +115,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Lesson Active States
     private val _selectedCategoryFilter = MutableStateFlow("All")
     val selectedCategoryFilter: StateFlow<String> = _selectedCategoryFilter.asStateFlow()
+    val selectedCategory: StateFlow<String> = _selectedCategoryFilter.asStateFlow()
 
     fun setSelectedCategoryFilter(cat: String) {
         _selectedCategoryFilter.value = cat
+    }
+
+    fun setCategory(cat: String) {
+        setSelectedCategoryFilter(cat)
     }
 
     private val _currentActiveLesson = MutableStateFlow<Lesson?>(null)
@@ -103,9 +137,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Live Code Simulator States
     private val _editorText = MutableStateFlow("")
     val editorText: StateFlow<String> = _editorText.asStateFlow()
+    val editorCode: StateFlow<String> = _editorText.asStateFlow()
 
     private val _simulatorOutput = MutableStateFlow("")
     val simulatorOutput: StateFlow<String> = _simulatorOutput.asStateFlow()
+    val simulatorConsoleOutput: StateFlow<String> = _simulatorOutput.asStateFlow()
 
     private val _simulatorSuccess = MutableStateFlow(false)
     val simulatorSuccess: StateFlow<Boolean> = _simulatorSuccess.asStateFlow()
@@ -113,6 +149,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Quiz Navigation States
     private val _activeQuizQuestions = MutableStateFlow<List<QuizQuestion>>(emptyList())
     val activeQuizQuestions: StateFlow<List<QuizQuestion>> = _activeQuizQuestions.asStateFlow()
+    val currentActiveQuiz: StateFlow<List<QuizQuestion>> = _activeQuizQuestions.asStateFlow()
+
+    fun executeCodeInSimulator() {
+        runSimulatorCode()
+    }
+
+    fun updateEditorCode(code: String) {
+        _editorText.value = code
+    }
+
+    fun previousStep() {
+        if (_currentStepIndex.value > 0) {
+            setStepIndex(_currentStepIndex.value - 1)
+        }
+    }
+
+    fun nextStep() {
+        completeStep()
+    }
+
+    fun completeActiveLesson() {
+        val current = _currentActiveLesson.value ?: return
+        viewModelScope.launch {
+            repository.saveUserProgress(
+                lessonId = current.id,
+                stepIndex = _currentActiveSteps.value.size,
+                completed = true,
+                quizCompleted = true,
+                score = _quizScore.value
+            )
+            _currentActiveLesson.value = null
+        }
+    }
 
     // We can support 0..N questions in a lesson. We'll track the active question index.
     private val _quizQuestionIndex = MutableStateFlow(0)
@@ -390,7 +459,6 @@ Think like a tech leader: If you were creating a system request to solve a chall
     }
 
     fun selectLesson(lesson: Lesson) {
-        _showCourseDetail.value = false
         viewModelScope.launch {
             _currentActiveLesson.value = lesson
             _currentStepIndex.value = 0
@@ -400,6 +468,9 @@ Think like a tech leader: If you were creating a system request to solve a chall
             _quizFinished.value = false
             _quizScore.value = 0
             
+            // Record that user started this lesson so progress increases
+            repository.recordLessonStarted(lesson.id)
+
             // Collect steps for active lesson
             repository.getStepsForLesson(lesson.id).collect { steps ->
                 _currentActiveSteps.value = steps
@@ -411,15 +482,42 @@ Think like a tech leader: If you were creating a system request to solve a chall
         }
     }
 
-    fun startLesson(lesson: Lesson) {
+    private val _pendingAiQuestion = MutableStateFlow<String?>(null)
+    val pendingAiQuestion: StateFlow<String?> = _pendingAiQuestion.asStateFlow()
+
+    fun askAiAbout(question: String) {
+        _pendingAiQuestion.value = question
+        _currentActiveLesson.value = null
         _showCourseDetail.value = false
-        selectLesson(lesson)
+        _selectedTab.value = "ai_chat"
     }
 
-    fun resetProgressToZero() {
-        viewModelScope.launch {
-            repository.resetProgressToZero()
+    fun clearPendingAiQuestion() {
+        _pendingAiQuestion.value = null
+    }
+
+    fun resetActiveStepCode() {
+        val step = _currentActiveSteps.value.getOrNull(_currentStepIndex.value) ?: return
+        _editorText.value = step.codeSnippet
+        _simulatorOutput.value = ""
+        _simulatorSuccess.value = false
+    }
+
+    fun openNextRecommendedLesson() {
+        val completedIds = allProgress.value.filter { it.isCompleted }.map { it.lessonId }.toSet()
+        val inProgressIds = allProgress.value.filter { !it.isCompleted && it.currentStepIndex > 0 }.map { it.lessonId }.toSet()
+        val next = allLessons.value.firstOrNull { it.id in inProgressIds }
+            ?: allLessons.value.firstOrNull { it.isUnlocked && it.id !in completedIds }
+            ?: allLessons.value.firstOrNull()
+        if (next != null) {
+            selectLesson(next)
+        } else {
+            openCourseDetail()
         }
+    }
+
+    fun startLesson(lesson: Lesson) {
+        selectLesson(lesson)
     }
 
     fun closeActiveLesson() {
@@ -449,8 +547,11 @@ Think like a tech leader: If you were creating a system request to solve a chall
                 repository.updateLessonDownloaded(l.id, true)
             }
             repository.updateDownloadedOfflineStatus(true)
-            // Add downloading XP reward
-            repository.updateProfile(userProfile.value!!.copy(xp = userProfile.value!!.xp + 40, hasDownloadedOffline = true))
+            userProfile.value?.let { profile ->
+                if (!profile.hasDownloadedOffline) {
+                    repository.updateProfile(profile.copy(xp = profile.xp + 40, hasDownloadedOffline = true))
+                }
+            }
         }
     }
 
@@ -462,9 +563,9 @@ Think like a tech leader: If you were creating a system request to solve a chall
         }
     }
 
-    fun runSimulatorCode(languageOverride: String? = null) {
-        val currentLesson = _currentActiveLesson.value
-        val step = _currentActiveSteps.value.getOrNull(_currentStepIndex.value)
+    fun runSimulatorCode() {
+        val currentLesson = _currentActiveLesson.value ?: return
+        val step = _currentActiveSteps.value.getOrNull(_currentStepIndex.value) ?: return
         val currentCode = _editorText.value.trim()
 
         if (currentCode.isEmpty()) {
@@ -473,9 +574,7 @@ Think like a tech leader: If you were creating a system request to solve a chall
             return
         }
 
-        val category = currentLesson?.category ?: languageOverride ?: "HTML"
-
-        when (category) {
+        when (currentLesson.category) {
             "HTML" -> {
                 when {
                     currentCode.contains("<h1>") && currentCode.contains("</h1>") -> {
@@ -625,38 +724,6 @@ Think like a tech leader: If you were creating a system request to solve a chall
                 }
             }
         }
-
-        if (_simulatorSuccess.value) {
-            viewModelScope.launch {
-                userProfile.value?.let { profile ->
-                    repository.updateProfile(profile.copy(xp = profile.xp + 25, streak = profile.streak.coerceAtLeast(1)))
-                }
-                if (currentLesson != null) {
-                    repository.saveUserProgress(
-                        lessonId = currentLesson.id,
-                        stepIndex = _currentStepIndex.value,
-                        completed = true,
-                        quizCompleted = false,
-                        score = 80
-                    )
-                } else if (languageOverride != null) {
-                    val matchingId = when (languageOverride) {
-                        "HTML" -> "html_1"
-                        "CSS" -> "css_2"
-                        "JavaScript" -> "js_3"
-                        "Python" -> "python_4"
-                        else -> "html_1"
-                    }
-                    repository.saveUserProgress(
-                        lessonId = matchingId,
-                        stepIndex = 1,
-                        completed = true,
-                        quizCompleted = false,
-                        score = 80
-                    )
-                }
-            }
-        }
     }
 
     fun completeStep() {
@@ -664,17 +731,9 @@ Think like a tech leader: If you were creating a system request to solve a chall
             val currentLesson = _currentActiveLesson.value ?: return@launch
             val steps = _currentActiveSteps.value
             val currentIdx = _currentStepIndex.value
-
+            
             if (currentIdx == steps.size - 1) {
-                // Lesson steps finished -> Record progress immediately
-                repository.saveUserProgress(
-                    lessonId = currentLesson.id,
-                    stepIndex = currentIdx,
-                    completed = true,
-                    quizCompleted = false,
-                    score = 80
-                )
-                // Load interactive quiz questions
+                // Lesson steps finished -> Load interactive quiz questions
                 repository.getQuizForLesson(currentLesson.id).collect { questions ->
                     _activeQuizQuestions.value = questions
                     _quizQuestionIndex.value = 0
@@ -688,7 +747,9 @@ Think like a tech leader: If you were creating a system request to solve a chall
                     _currentActiveSteps.value = emptyList() // clear steps to open quiz
                 }
             } else {
-                setStepIndex(currentIdx + 1)
+                val nextIdx = currentIdx + 1
+                setStepIndex(nextIdx)
+                repository.updateLessonStep(currentLesson.id, nextIdx + 1)
             }
         }
     }

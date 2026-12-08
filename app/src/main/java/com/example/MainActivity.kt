@@ -47,6 +47,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.example.data.*
 import com.example.ui.MainViewModel
+import com.example.ui.SecurityUtils
 import com.example.ui.PrivacyPolicyDialog
 import com.example.ui.TermsOfServiceDialog
 import com.example.ui.RateAppDialog
@@ -132,17 +133,16 @@ fun MainAppScreen(viewModel: MainViewModel) {
         // Screen 1: Welcome / Onboarding Screen
         KodeMamasOnboardingView(
             langCode = langCode,
+            onSelectLanguage = { viewModel.changeLanguage(it) },
             onBeginClick = { viewModel.dismissOnboarding() }
         )
-    } else if (currentLesson != null) {
-        // Fullscreen Active Lesson Simulator - Accessible from anywhere
-        ActiveLessonSimulator(viewModel = viewModel, langCode = langCode)
     } else if (showCourseDetail) {
         // Screen 3: Course Overview / Lesson Detail Screen
         KodeMamasCourseDetailView(
             viewModel = viewModel,
             onBackClick = { viewModel.closeCourseDetail() },
             onStartLesson = {
+                viewModel.closeCourseDetail()
                 val lesson = allLessonsList.firstOrNull()
                 if (lesson != null) {
                     viewModel.startLesson(lesson)
@@ -156,7 +156,7 @@ fun MainAppScreen(viewModel: MainViewModel) {
                 .background(colors.background),
             containerColor = colors.background,
             topBar = {
-                if (currentLesson == null) {
+                if (currentLesson == null && selectedTab !in setOf("home", "profile", "mentorship")) {
                     AppHeader(
                         userProfile = userProfile,
                         langCode = langCode,
@@ -206,9 +206,15 @@ fun MainAppScreen(viewModel: MainViewModel) {
                     .padding(innerPadding)
                     .background(colors.background)
             ) {
-                if (currentLesson != null) {
+                val active = currentLesson
+                if (active != null) {
                     // If a lesson is being taken, show full-bleed coding simulator view
-                    ActiveLessonSimulator(viewModel = viewModel, langCode = langCode)
+                    ActiveLessonSimulator(
+                        lesson = active,
+                        viewModel = viewModel,
+                        langCode = langCode,
+                        onClose = { viewModel.closeActiveLesson() }
+                    )
                 } else {
                     // Standard tabs based content structure
                     AnimatedContent(
@@ -226,7 +232,8 @@ fun MainAppScreen(viewModel: MainViewModel) {
                                 onStartProject = { viewModel.selectTab("projects") },
                                 onOpenShowcase = { showShowcaseDialog = true },
                                 onOpenSettings = { showSettingsDialog = true },
-                                onNavigateToAiChat = { viewModel.selectTab("ai_chat") }
+                                onNavigateToAiChat = { viewModel.selectTab("ai_chat") },
+                                onOpenLanguagePicker = { showLanguageDialog = true }
                             )
                             "learn" -> LearnTab(
                                 viewModel = viewModel,
@@ -235,7 +242,8 @@ fun MainAppScreen(viewModel: MainViewModel) {
                             "mentorship", "profile" -> KodeMamasMentorshipProgramView(
                                 viewModel = viewModel,
                                 onBackClick = { viewModel.selectTab("home") },
-                                onJoinProgram = { showSubscriptionDialog = true }
+                                onJoinProgram = { showSubscriptionDialog = true },
+                                onOpenSettings = { showSettingsDialog = true }
                             )
                             "projects", "builds" -> BuildsTab(viewModel = viewModel, langCode = langCode)
                             "community" -> CommunityTab(viewModel = viewModel, langCode = langCode)
@@ -247,7 +255,8 @@ fun MainAppScreen(viewModel: MainViewModel) {
                                 onStartProject = { viewModel.selectTab("projects") },
                                 onOpenShowcase = { showShowcaseDialog = true },
                                 onOpenSettings = { showSettingsDialog = true },
-                                onNavigateToAiChat = { viewModel.selectTab("ai_chat") }
+                                onNavigateToAiChat = { viewModel.selectTab("ai_chat") },
+                                onOpenLanguagePicker = { showLanguageDialog = true }
                             )
                         }
                     }
@@ -303,9 +312,6 @@ fun MainAppScreen(viewModel: MainViewModel) {
             },
             onToggleDataSaving = {
                 viewModel.toggleDataSaving(it)
-            },
-            onResetProgress = {
-                viewModel.resetProgressToZero()
             }
         )
     }
@@ -423,7 +429,7 @@ fun MainAppScreen(viewModel: MainViewModel) {
     }
 }
 
-// ---------------------- COMPONENT: HEADER ----------------------
+// ---------------------- COMPONENT: COMPACT SECONDARY HEADER ----------------------
 @Composable
 fun AppHeader(
     userProfile: UserProfile?,
@@ -441,9 +447,8 @@ fun AppHeader(
             .fillMaxWidth()
             .background(ThemeDarkBg)
             .statusBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
-        // Logo & Controls row
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val isNarrowScreen = maxWidth < 380.dp
             Row(
@@ -451,53 +456,65 @@ fun AppHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "Kode",
-                            color = Color.White,
-                            fontSize = if (isNarrowScreen) 20.sp else 22.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                        Text(
-                            text = "Mamas",
-                            color = ThemeGold,
-                            fontSize = if (isNarrowScreen) 20.sp else 22.sp,
-                            fontWeight = FontWeight.Black,
-                            fontFamily = FontFamily.SansSerif
-                        )
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelectScreen("home") }
+                ) {
                     Text(
-                        text = "SOUTH AFRICA",
-                        color = Color.White.copy(alpha = 0.6f),
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        text = "Kode",
+                        color = Color.White,
+                        fontSize = if (isNarrowScreen) 18.sp else 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontFamily = FontFamily.SansSerif
                     )
                     Text(
-                        text = "by Nokwazi Nobuhle Xaba",
-                        color = ThemeGold.copy(alpha = 0.95f),
-                        fontSize = 7.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.3.sp,
-                        modifier = Modifier.padding(top = 1.dp)
+                        text = "Mamas",
+                        color = ThemeGold,
+                        fontSize = if (isNarrowScreen) 18.sp else 20.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.SansSerif
                     )
                 }
 
-                Spacer(modifier = Modifier.width(6.dp))
-
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    // Compact XP Pill
+                    userProfile?.let { profile ->
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF1F2937))
+                                .clickable { onEditProfile() }
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Star,
+                                contentDescription = "XP",
+                                tint = ThemeGold,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = "${profile.xp}",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+
                     // Network Status Toggle Widget
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (isOnline) Color(0xFF064E3B) else Color.White.copy(alpha = 0.12f))
                             .clickable { onToggleNetwork() }
-                            .padding(horizontal = if (isNarrowScreen) 6.dp else 8.dp, vertical = 6.dp),
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Row(
@@ -522,9 +539,10 @@ fun AppHeader(
                     }
 
                     // Language selector pill
-                    val currentLangName = Localization.languages.find { it.code == langCode }?.localName ?: "English"
+                    val currentLangObj = Localization.languages.find { it.code == langCode }
+                    val currentLangName = currentLangObj?.displayName ?: "English"
                     val displayLang = if (isNarrowScreen) {
-                        "🇿🇦 ${currentLangName.take(3)}"
+                        "🇿🇦 ${currentLangName.take(4)}"
                     } else {
                         "🇿🇦 $currentLangName"
                     }
@@ -534,9 +552,11 @@ fun AppHeader(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF1F2937)
                         ),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                         shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.height(34.dp)
+                        modifier = Modifier
+                            .height(34.dp)
+                            .widthIn(max = if (isNarrowScreen) 90.dp else 130.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -546,7 +566,10 @@ fun AppHeader(
                                 text = displayLang,
                                 color = ThemeGold,
                                 fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
@@ -557,7 +580,7 @@ fun AppHeader(
                         }
                     }
 
-                    // Settings & Hub Icon button
+                    // Settings Icon button
                     Box(
                         modifier = Modifier
                             .size(34.dp)
@@ -572,287 +595,6 @@ fun AppHeader(
                             tint = ThemeGold,
                             modifier = Modifier.size(18.dp)
                         )
-                    }
-                }
-            }
-        }
-
-        // Screen Switcher Pills
-        LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            val screens = listOf(
-                Pair("onboarding", "✨ 1. Welcome"),
-                Pair("home", "🏠 2. Home"),
-                Pair("course", "📚 3. Course"),
-                Pair("ai_chat", "🤖 4. AI Mama (Gemini)"),
-                Pair("mentorship", "🤝 5. Mentorship")
-            )
-            items(screens) { (id, title) ->
-                val isSelected = activeScreen == id
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) Color(0xFFFA4D89) else Color(0xFF1B0630),
-                    border = BorderStroke(1.dp, if (isSelected) Color(0xFFFA4D89) else Color(0xFF38105B)),
-                    modifier = Modifier.clickable { onSelectScreen(id) }
-                ) {
-                    Text(
-                        text = title,
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Profile summary card (Sub-banner) - Responsive across small, medium and large screens
-        userProfile?.let { profile ->
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val isSmallPhone = maxWidth < 380.dp
-                if (isSmallPhone) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(Color(0xFF1F2937))
-                            .border(1.dp, Color(0xFF374151), RoundedCornerShape(20.dp))
-                            .padding(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(ThemeGold),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = profile.name.take(1).uppercase(),
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 22.sp,
-                                    color = Color(0xFF111827)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(10.dp))
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = "Sawubona, ${profile.name} ",
-                                        color = Color.White,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Default.Edit,
-                                        contentDescription = "Edit Profile",
-                                        tint = ThemeGold,
-                                        modifier = Modifier
-                                            .size(14.dp)
-                                            .clickable { onEditProfile() }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "${profile.role} • Bloemfontein Hub",
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        // Full width responsive stats bar for readable streak and XP on small screens
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFF111827).copy(alpha = 0.6f))
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.SpaceAround,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Star,
-                                    contentDescription = "XP",
-                                    tint = Color(0xFFFFB300),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Column {
-                                    Text(
-                                        text = Localization.translate("total_xp", langCode).uppercase(),
-                                        color = Color(0xFFFFB300),
-                                        fontSize = 8.5.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = "${profile.xp}",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 14.sp
-                                    )
-                                }
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .width(1.dp)
-                                    .height(24.dp)
-                                    .background(Color(0xFF374151))
-                            )
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Whatshot,
-                                    contentDescription = "Streak",
-                                    tint = Color(0xFFFF5722),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Column {
-                                    Text(
-                                        text = Localization.translate("streak", langCode).uppercase(),
-                                        color = Color(0xFFFF5722),
-                                        fontSize = 8.5.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = "${profile.streak}",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 14.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(Color(0xFF1F2937))
-                            .border(1.dp, Color(0xFF374151), RoundedCornerShape(22.dp))
-                            .padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Native avatar icon
-                        Box(
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(ThemeGold),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = profile.name.take(1).uppercase(),
-                                fontWeight = FontWeight.Black,
-                                fontSize = 24.sp,
-                                color = Color(0xFF111827)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = "Sawubona, ${profile.name} ",
-                                    color = Color.White,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = "Edit Profile",
-                                    tint = ThemeGold,
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .clickable { onEditProfile() }
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "${profile.role} • Bloemfontein Hub",
-                                color = Color.White.copy(alpha = 0.7f),
-                                fontSize = 11.sp
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        // Stats values
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = Localization.translate("total_xp", langCode).uppercase(),
-                                    color = Color(0xFFFFB300),
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Star,
-                                        contentDescription = "XP Logo",
-                                        tint = Color(0xFFFFB300),
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(2.dp))
-                                    Text(
-                                        text = "${profile.xp}",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 15.sp
-                                    )
-                                }
-                            }
-
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = Localization.translate("streak", langCode).uppercase(),
-                                    color = Color(0xFFFF5722),
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Whatshot,
-                                        contentDescription = "Streak",
-                                        tint = Color(0xFFFF5722),
-                                        modifier = Modifier.size(15.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(2.dp))
-                                    Text(
-                                        text = "${profile.streak}",
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 15.sp
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -900,13 +642,15 @@ fun AppBottomNavigation(
                     )
                 },
                 label = {
-                    Text(
+                    AutoFitText(
                         text = label,
-                        fontSize = 10.sp,
+                        maxFontSize = 10.sp,
+                        minFontSize = 6.5.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         color = if (isSelected) (if (colors.isDark) colors.brandGold else ThemeIndigo) else colors.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        lineHeightMultiplier = 1.15f
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
@@ -1383,13 +1127,13 @@ fun DashboardTab(
                     coreCategories.forEach { (cat, title, tagColor) ->
                         val matchingLesson = lessons.find { it.category == cat }
                         val isLessonCompleted = matchingLesson != null && matchingLesson.id in completedLessonIds
-                        val isUnlocked = true // Accessible to all learners
+                        val isUnlocked = matchingLesson?.isUnlocked == true || matchingLesson?.id in listOf("html_1", "mobile_1", "ai_1", "design_1")
 
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .clickable {
+                                .clickable(enabled = isUnlocked) {
                                     if (cat == "Data & AI") {
                                         viewModel.closeCourseDetail()
                                         viewModel.selectTab("ai_chat")
@@ -2327,7 +2071,7 @@ fun LanguagePickerDialog(
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
 
-                Box(modifier = Modifier.height(300.dp)) {
+                Box(modifier = Modifier.heightIn(max = 300.dp)) {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(Localization.languages) { lang ->
                             val isSelected = lang.code == currentLangCode
@@ -2345,12 +2089,18 @@ fun LanguagePickerDialog(
                                     text = lang.localName,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) ThemeIndigo else Color.Black,
-                                    fontSize = 14.sp
+                                    fontSize = 14.sp,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 8.dp)
                                 )
                                 Text(
                                     text = lang.displayName,
                                     color = Color.Gray,
-                                    fontSize = 12.sp
+                                    fontSize = 12.sp,
+                                    textAlign = TextAlign.End,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
