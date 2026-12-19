@@ -115,10 +115,10 @@ object Localization {
             "explore_categories" to "Explore Categories",
             "cat_web_dev" to "Web Dev",
             "cat_more" to "More",
-            "mama_ruth_ai" to "Mama Ruth AI Assistant",
+            "mama_ruth_ai" to "KodeMamas AI Assistant",
             "gemini_search_subtitle" to "Google Gemini + Live Google Search",
             "ai_banner_desc" to "Ask coding questions, fix code bugs, or get technical mentorship with zero English barrier.",
-            "ask_in_language" to "Ask Mama Ruth in Your Language →",
+            "ask_in_language" to "Ask KodeMamas AI in Your Language →",
             "recommended_for_you" to "Recommended for you",
             "career_paths" to "Career Paths",
             "frontend_dev" to "Frontend Developer",
@@ -299,10 +299,10 @@ object Localization {
             "explore_categories" to "Hlola Izigaba",
             "cat_web_dev" to "Ukuthuthukisa Iwebhu",
             "cat_more" to "Okunye",
-            "mama_ruth_ai" to "U-AI Mama Ruth",
+            "mama_ruth_ai" to "U-AI we-KodeMamas",
             "gemini_search_subtitle" to "I-Google Gemini + Usesho Oluphilayo LakwaGoogle",
             "ai_banner_desc" to "Buza imibuzo yokubhala amakhodi, lungisa amaphutha, uthole uqeqesho ngaphandle kwemingcele yesiNgisi.",
-            "ask_in_language" to "Buza uMama Ruth Ngolimi Lwakho →",
+            "ask_in_language" to "Buza i-KodeMamas AI Ngolimi Lwakho →",
             "recommended_for_you" to "Kunconywe Wena",
             "career_paths" to "Izindlela Zomsebenzi",
             "frontend_dev" to "Unjiniyela We-Frontend",
@@ -483,10 +483,10 @@ object Localization {
             "explore_categories" to "Hlola Iindidi",
             "cat_web_dev" to "Uphuhliso lweWebhu",
             "cat_more" to "Ezingakumbi",
-            "mama_ruth_ai" to "U-AI Mama Ruth",
+            "mama_ruth_ai" to "U-AI we-KodeMamas",
             "gemini_search_subtitle" to "I-Google Gemini + Uphando oluKhawulezayo lukaGoogle",
             "ai_banner_desc" to "Buza imibuzo yokubhala iikhowudi, lungisa iimpazamo, ufumane uqeqesho ngaphandle komqobo wesiNgesi.",
-            "ask_in_language" to "Buza uMama Ruth Ngolwimi Lwakho →",
+            "ask_in_language" to "Buza i-KodeMamas AI Ngolwimi Lwakho →",
             "recommended_for_you" to "Kucetyiswe Wena",
             "career_paths" to "Iindlela Zomsebenzi",
             "frontend_dev" to "Umphuhlisi we-Frontend",
@@ -667,10 +667,10 @@ object Localization {
             "explore_categories" to "Verken Kategorieë",
             "cat_web_dev" to "Webontwikkeling",
             "cat_more" to "Meer",
-            "mama_ruth_ai" to "Mama Ruth KI Assistent",
+            "mama_ruth_ai" to "KodeMamas KI Assistent",
             "gemini_search_subtitle" to "Google Gemini + Regstreekse Google-soektog",
             "ai_banner_desc" to "Vra koderingsvrae, herstel kode-foute, of kry tegniese mentorskap sonder enige Engelse hindernis.",
-            "ask_in_language" to "Vra Mama Ruth in Jou Taal →",
+            "ask_in_language" to "Vra KodeMamas KI in Jou Taal →",
             "recommended_for_you" to "Aanbeveel vir Jou",
             "career_paths" to "Loopbaanpaaie",
             "frontend_dev" to "Voorkant-ontwikkelaar",
@@ -851,10 +851,10 @@ object Localization {
             "explore_categories" to "Hlahloba Dikarolo",
             "cat_web_dev" to "Tšweletšo ya Wepe",
             "cat_more" to "Tše Dingwe",
-            "mama_ruth_ai" to "Mothuši wa AI Mama Ruth",
+            "mama_ruth_ai" to "Mothuši wa AI wa KodeMamas",
             "gemini_search_subtitle" to "Google Gemini + Nyako ya Nnete ya Google",
             "ai_banner_desc" to "Botšiša dipotšišo tša go ngwala khoutu, phošolla diphošo, goba hwetša keletšo ntle le lepheko la Seisimane.",
-            "ask_in_language" to "Botšiša Mama Ruth ka Leleme la Gago →",
+            "ask_in_language" to "Botšiša KodeMamas AI ka Leleme la Gago →",
             "recommended_for_you" to "Šišintšwe Wena",
             "career_paths" to "Ditsela tša Mešomo",
             "frontend_dev" to "Moagi wa Frontend",
@@ -1035,10 +1035,10 @@ object Localization {
             "explore_categories" to "Batlisisa Dikarolo",
             "cat_web_dev" to "Tlhabololo ya Webosaete",
             "cat_more" to "Tse Dingwe",
-            "mama_ruth_ai" to "Mothusi wa AI Mama Ruth",
+            "mama_ruth_ai" to "Mothusi wa AI wa KodeMamas",
             "gemini_search_subtitle" to "Google Gemini + Patlo ya Nako ya Seemo sa Google",
             "ai_banner_desc" to "Botsa dipotso tsa go khouta, baakanya diphoso, kgotsa bona kaelo ntle le bothata jwa Sekgowa.",
-            "ask_in_language" to "Botsa Mama Ruth ka Puo ya Gago →",
+            "ask_in_language" to "Botsa KodeMamas AI ka Puo ya Gago →",
             "recommended_for_you" to "E Tshitsintsweng Wena",
             "career_paths" to "Ditsela tsa Tiro",
             "frontend_dev" to "Moagi wa Frontend",
@@ -1219,10 +1219,10 @@ object Localization {
             "explore_categories" to "Batlisisa Dihlopha",
             "cat_web_dev" to "Ntshetsopele ya Wepe",
             "cat_more" to "Tse Ding",
-            "mama_ruth_ai" to "Mothusi wa AI Mama Ruth",
+            "mama_ruth_ai" to "Mothusi wa AI wa KodeMamas",
             "gemini_search_subtitle" to "Google Gemini + Patlo ya Nnete ya Google",
             "ai_banner_desc" to "Botsa dipotso tsa khoutu, lokisa diphoso, kapa fumana tataiso ntle le tshitiso ya Senyesemane.",
-            "ask_in_language" to "Botsa Mama Ruth ka Puo ya Hao →",
+            "ask_in_language" to "Botsa KodeMamas AI ka Puo ya Hao →",
             "recommended_for_you" to "E kgothaleditsweng Wena",
             "career_paths" to "Ditsela tsa Mosebetsi",
             "frontend_dev" to "Moetsi wa Frontend",
@@ -1403,10 +1403,10 @@ object Localization {
             "explore_categories" to "Kambela Swiyenge",
             "cat_web_dev" to "Nhluvukiso wa Web",
             "cat_more" to "Swin'wana",
-            "mama_ruth_ai" to "Mupfuni wa AI Mama Ruth",
+            "mama_ruth_ai" to "Mupfuni wa AI wa KodeMamas",
             "gemini_search_subtitle" to "Google Gemini + Nkambisiso wa Ntiyiso wa Google",
             "ai_banner_desc" to "Vutisa swivutiso swo tsala khodi, lulamisa swihoxo, kumbe kuma ndzayo handle ko kavanyetiwa hi Xinghezi.",
-            "ask_in_language" to "Vutisa Mama Ruth hi Ririmi ra Wena →",
+            "ask_in_language" to "Vutisa KodeMamas AI hi Ririmi ra Wena →",
             "recommended_for_you" to "Leswi bumabumeriweke Wena",
             "career_paths" to "Tindlela ta Ntirho",
             "frontend_dev" to "Muaki wa Frontend",
@@ -1587,10 +1587,10 @@ object Localization {
             "explore_categories" to "Hlola Tigaba",
             "cat_web_dev" to "Kutfutfukisa Iwebhu",
             "cat_more" to "Lokunye",
-            "mama_ruth_ai" to "U-AI Mama Ruth",
+            "mama_ruth_ai" to "U-AI we-KodeMamas",
             "gemini_search_subtitle" to "I-Google Gemini + Kusesha Lokubukhoma KwaGoogle",
             "ai_banner_desc" to "Buta imibuto yekubhala emakhodi, lungisa emaphutsa, utfole kuceceshwa ngaphandle kwetingcinamba teSingisi.",
-            "ask_in_language" to "Buta Mama Ruth Ngelulwimi Lwakho →",
+            "ask_in_language" to "Buta KodeMamas AI Ngelulwimi Lwakho →",
             "recommended_for_you" to "Kunconywe Wena",
             "career_paths" to "Tindlela Temsebenti",
             "frontend_dev" to "Unjiniyela We-Frontend",
@@ -1771,10 +1771,10 @@ object Localization {
             "explore_categories" to "Todulusa Zwigwada",
             "cat_web_dev" to "Mveledziso ya Web",
             "cat_more" to "Zwinwevo",
-            "mama_ruth_ai" to "Muthusi wa AI Mama Ruth",
+            "mama_ruth_ai" to "Muthusi wa AI wa KodeMamas",
             "gemini_search_subtitle" to "Google Gemini + Tsedzuluso ya Vhukuma ya Google",
             "ai_banner_desc" to "Vhudzisani mbudziso dza khodi, khakhulisani vhukhakhi, kana vha wane vhulondi vhu si na thaidzo dza Luisimane.",
-            "ask_in_language" to "Vhudzisani Mama Ruth nga Luambo lwanu →",
+            "ask_in_language" to "Vhudzisani KodeMamas AI nga Luambo lwanu →",
             "recommended_for_you" to "Zwo themendelwaho Inwi",
             "career_paths" to "Ndzila dza Mishumo",
             "frontend_dev" to "Mufhati wa Frontend",
@@ -1955,10 +1955,10 @@ object Localization {
             "explore_categories" to "Hlola Iingaba",
             "cat_web_dev" to "Ukuthuthukiswa kweWebhu",
             "cat_more" to "Okunye",
-            "mama_ruth_ai" to "U-AI Mama Ruth",
+            "mama_ruth_ai" to "U-AI we-KodeMamas",
             "gemini_search_subtitle" to "I-Google Gemini + Isikiso Esiphilako sakaGoogle",
             "ai_banner_desc" to "Buzani iimbuzo yokutlola amakhodi, lungisa imitjhapho, uthole ukululekwa ngaphandle kwemingcele yesiNgisi.",
-            "ask_in_language" to "Buza uMama Ruth Ngelimi Lakho →",
+            "ask_in_language" to "Buza i-KodeMamas AI Ngelimi Lakho →",
             "recommended_for_you" to "Kupakanyiswe Wena",
             "career_paths" to "Iindlela Zomsebenzi",
             "frontend_dev" to "Umakhi we-Frontend",
@@ -2139,10 +2139,10 @@ object Localization {
             "explore_categories" to "[🔍 CATEGORIES] Visual Paths",
             "cat_web_dev" to "[🌐 WEB DEV] HTML & CSS",
             "cat_more" to "[➕ MORE]",
-            "mama_ruth_ai" to "[🤖 MAMA RUTH AI] Visual Assistant",
+            "mama_ruth_ai" to "[🤖 KODEMAMAS AI] Visual Assistant",
             "gemini_search_subtitle" to "[🌐 GEMINI AI] + Google Search Grounded",
             "ai_banner_desc" to "[💬 ASK] Code questions, fix errors, visual step-by-step guidance in Sign Language.",
-            "ask_in_language" to "[👉 ASK MAMA RUTH] Visual Sign Helper →",
+            "ask_in_language" to "[👉 ASK KODEMAMAS AI] Visual Sign Helper →",
             "recommended_for_you" to "[⭐ RECOMMENDED] For You",
             "career_paths" to "[💼 CAREER PATHS] Tech Tracks",
             "frontend_dev" to "[💻 FRONTEND DEV] Web Creator",
@@ -2328,7 +2328,7 @@ object Localization {
             "ts" to LocalizedLessonInfo("Vuvumbi bya Tiselfoni ku Sungula", "Swileriso swa Media eka Tiselfoni"),
             "ss" to LocalizedLessonInfo("Kwakha Kwekucala Kwatifoni Temangcondvo", "I-Media Queries Yetifoni"),
             "ve" to LocalizedLessonInfo("U fhatela Dithingothendeleki u Thoma", "Zwiṱirathedzhi zwa Founu dzo doweleaho"),
-            "nr" to LocalizedLessonInfo("Ukuklama Iinwบริการ Zeselula Kokuthoma", "Ukwenza Isayithi Ilingane Emafonini"),
+            "nr" to LocalizedLessonInfo("Ukuklama Amawebhusayithi Wefoni Kokuthoma", "Ukwenza Isayithi Ilingane Emafonini"),
             "sasl" to LocalizedLessonInfo("[📱 MOBILE] Mobile-First Design", "[📐 SCREENS] Media Queries for Phones")
         ),
 
@@ -2393,7 +2393,7 @@ object Localization {
         ),
         "python_5" to mapOf(
             "en" to LocalizedLessonInfo("Lists, Dictionaries & Store Inventory", "Spaza Stock Management Engine"),
-            "zu" to LocalizedLessonInfo("Amal निजी, Izichazamazwi Nempahla Yesitolo", "Uhlelo Lokuphatha Impahla Ye-Spaza"),
+            "zu" to LocalizedLessonInfo("Izinhlu, Izichazamazwi Nempahla Yesitolo", "Uhlelo Lokuphatha Impahla Ye-Spaza"),
             "xh" to LocalizedLessonInfo("Uluhlu, Izichazi-magama kunye nempahla", "Injini yoLawulo lweTheki kwiSpaza"),
             "af" to LocalizedLessonInfo("Lyste, Woordeboeke en Winkelvoorraad", "Spaza Voorraadbestuurstelsel"),
             "nso" to LocalizedLessonInfo("Malokelelo, Di-dictionary le Ditšweletšwa", "Tsamaišo ya Setoko sa Spaza"),
@@ -2550,6 +2550,106 @@ object Localization {
             "ve" to LocalizedLessonInfo("Mbumbo i Katelaho Vhothe na Nyambo Nzhi", "U fhatele Nyambo dza 12 na Vhomama"),
             "nr" to LocalizedLessonInfo("Ukuklama Okuhlanganisa Woke Umuntu", "Ukuklamela Amalimi Amathathu na-9 Nabomama"),
             "sasl" to LocalizedLessonInfo("[🌍 INCLUSIVE] 12 Languages & SASL", "[👵 DESIGN] Non-Tech Mamas Accessible UI")
+        ),
+
+        // ---------------- GITHUB PROJECT LESSONS (ALL 7 CATEGORIES) ----------------
+        "html_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: Publish Spaza Website", "Step-by-Step Repo, README & Live HTML Page"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Shicilela Isayithi ye-Spaza", "Isinyathelo ngesinyathelo: I-Repo, i-README ne-HTML"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: Papasha iWebhusayithi ye-Spaza", "Inyathelo ngenyathelo: I-Repo, i-README kunye ne-HTML"),
+            "af" to LocalizedLessonInfo("GitHub-projek: Publiseer Spaza-webwerf", "Stap-vir-stap Repo, README en Lewendige HTML"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: Phatlalatša Weposaete ya Spaza", "Kgato ka kgato: Repo, README le Letlakala la HTML"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: Phasalatsa Webosaete ya Spaza", "Kgato ka kgato: Repo, README le Tsebe ya HTML"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: Phahlalatsa Wepe ya Spaza", "Mohato ka mohato: Repo, README le Leqephe la HTML"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: Kandziyisa Webusayiti ya Spaza", "Goza hi goza: Repo, README na Pheji ra HTML"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: Shicilela Iwebhusayithi ye-Spaza", "Tinyatselo ngatinye: Repo, README ne-HTML"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: Phadaladza Webusaiti ya Spaza", "Liga nga liga: Repo, README na Siatari la HTML"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Gandelela Iwebhusayithi ye-Spaza", "Igadango ngegadango: Repo, README ne-HTML"),
+            "sasl" to LocalizedLessonInfo("[🐙 GITHUB HTML] Live Spaza Website", "[🚀 PAGES] Repo + README + Publish")
+        ),
+        "css_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: CSS Portfolio & Pages", "Step-by-Step Stylesheet Repo & Live Hosting"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Iphothifoliyo ye-CSS", "Isinyathelo ngesinyathelo: Amafayela e-CSS ku-GitHub Pages"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: Iphothifoliyo ye-CSS", "Inyathelo ngenyathelo: I-Stylesheet kunye ne-GitHub Pages"),
+            "af" to LocalizedLessonInfo("GitHub-projek: CSS Portefeulje en Pages", "Stap-vir-stap Stilblad-repo en Aanlyn Aanbieding"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: Potefolio ya CSS", "Kgato ka kgato: Difaele tša CSS le GitHub Pages"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: Potefolio ya CSS", "Kgato ka kgato: Repo ya CSS le GitHub Pages"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: Potefolio ya CSS", "Mohato ka mohato: Difaele tsa CSS le GitHub Pages"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: Phothifoliyo ya CSS", "Goza hi goza: Repo ya CSS na GitHub Pages"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: Iphothifoliyo ye-CSS", "Tinyatselo ngatinye: Emafayela e-CSS ku-GitHub Pages"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: Phothifolio ya CSS", "Liga nga liga: Faela dza CSS na GitHub Pages"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Iphothifoliyo ye-CSS", "Igadango ngegadango: Amafayela we-CSS ku-GitHub Pages"),
+            "sasl" to LocalizedLessonInfo("[🎨 GITHUB CSS] Styled Portfolio", "[🌐 HOSTING] Stylesheet + Commit + Live")
+        ),
+        "js_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: Interactive JS Cart Repo", "Step-by-Step Branches, Testing & Push"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Ikalishi le-JavaScript", "Isinyathelo ngesinyathelo: Ama-Branch, ukuhlola ne-Push"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: Inqwelo ye-JavaScript", "Inyathelo ngenyathelo: Ii-Branch, uVavanyo kunye ne-Push"),
+            "af" to LocalizedLessonInfo("GitHub-projek: Interaktiewe JS Waentjie-repo", "Stap-vir-stap Takke, Toetsing en Oplaai"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: Kariki ya JavaScript", "Kgato ka kgato: Makala, Teko le go Push"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: Kariki ya JavaScript", "Kgato ka kgato: Makala, Teko le go Push"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: Kariki ya JavaScript", "Mohato ka mohato: Makala, Teko le ho Push"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: Nkwama wa JavaScript", "Goza hi goza: Marhavi, ku Kambela na ku Push"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: Ikalishi le-JavaScript", "Tinyatselo ngatinye: Emagatja, Kuhlola ne-Push"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: Gariki ya JavaScript", "Liga nga liga: Matavhi, u Linga na u Push"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Ikoloyi ye-JavaScript", "Igadango ngegadango: Amagatja, Ukuhlola ne-Push"),
+            "sasl" to LocalizedLessonInfo("[⚡ GITHUB JS] Interactive Cart Repo", "[🌿 BRANCHES] Branch + Test + Merge")
+        ),
+        "python_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: Python Tool & README", "Step-by-Step Repo, requirements.txt & Push"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Ithuluzi le-Python", "Isinyathelo ngesinyathelo: I-Repo, i-requirements.txt ne-Push"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: Isixhobo se-Python", "Inyathelo ngenyathelo: I-Repo, i-requirements.txt ne-Push"),
+            "af" to LocalizedLessonInfo("GitHub-projek: Python-nutsgoed en README", "Stap-vir-stap Repo, requirements.txt en Push"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: Sedirišwa sa Python", "Kgato ka kgato: Repo, requirements.txt le Push"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: Sedirisiwa sa Python", "Kgato ka kgato: Repo, requirements.txt le Push"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: Sesebelisoa sa Python", "Mohato ka mohato: Repo, requirements.txt le Push"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: Xitirho xa Python", "Goza hi goza: Repo, requirements.txt na Push"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: Ithuluzi le-Python", "Tinyatselo ngatinye: Repo, requirements.txt ne-Push"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: Tshishumiswa tsha Python", "Liga nga liga: Repo, requirements.txt na Push"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Isisetjenziswa se-Python", "Igadango ngegadango: Repo, requirements.txt ne-Push"),
+            "sasl" to LocalizedLessonInfo("[🐍 GITHUB PYTHON] Inventory Repo", "[📦 PACKAGES] .gitignore + README + Push")
+        ),
+        "mobile_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: Android Compose Repo", "Step-by-Step Safe Keystore, Commit & Push"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Uhlelo lwe-Android Compose", "Isinyathelo ngesinyathelo: Vikela i-Keystore, Commit & Push"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: I-Android Compose Repo", "Inyathelo ngenyathelo: Khusela i-Keystore, Commit & Push"),
+            "af" to LocalizedLessonInfo("GitHub-projek: Android Compose-repo", "Stap-vir-stap Veilige Sleutels, Commit en Push"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: Lenaneo la Android Compose", "Kgato ka kgato: Tšhireletšo ya Keystore, Commit & Push"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: Tiriso ya Android Compose", "Kgato ka kgato: Pabalelo ya Keystore, Commit & Push"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: Sesebediswa sa Android", "Mohato ka mohato: Sireletsa Keystore, Commit & Push"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: App ya Android Compose", "Goza hi goza: Hlayisa Keystore, Commit na Push"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: Luhlelo lwe-Android Compose", "Tinyatselo ngatinye: Vikela Keystore, Commit & Push"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: App ya Android Compose", "Liga nga liga: Tsireledza Keystore, Commit & Push"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Ihlelo le-Android Compose", "Igadango ngegadango: Vikela i-Keystore, Commit & Push"),
+            "sasl" to LocalizedLessonInfo("[📱 GITHUB ANDROID] Compose App Repo", "[🔐 SAFE] Ignore Keystore + Commit + Push")
+        ),
+        "ai_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: Safe AI & Data Repo", "Step-by-Step .env Protection, Prompts & Push"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: I-AI Ephephile Nedatha", "Isinyathelo ngesinyathelo: Vikela i-.env, ama-Prompt ne-Push"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: I-AI Ekhuselekileyo neDatha", "Inyathelo ngenyathelo: Khusela i-.env, ii-Prompt ne-Push"),
+            "af" to LocalizedLessonInfo("GitHub-projek: Veilige KI en Data-repo", "Stap-vir-stap .env-beskerming, Instruksies en Push"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: AI e Bolokegilego le Data", "Kgato ka kgato: Tšhireletšo ya .env, Di-Prompt le Push"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: AI e e Sireletsegileng", "Kgato ka kgato: Tshireletso ya .env, Ditaelo le Push"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: AI e Bolokehileng le Data", "Mohato ka mohato: Tshireletso ya .env, Melaetsa le Push"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: AI leyi Hlayisekeke", "Goza hi goza: Sirhelela .env, Swileriso na Push"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: I-AI Lephephile Nedatha", "Tinyatselo ngatinye: Vikela .env, Imiyalo ne-Push"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: AI yo Tsireledzeaho", "Liga nga liga: Tsireledza .env, Zwiṱirathedzhi na Push"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: I-AI Ephephileko Nedatha", "Igadango ngegadango: Vikela i-.env, Imiyalo ne-Push"),
+            "sasl" to LocalizedLessonInfo("[🤖 GITHUB AI] Safe AI & Data Repo", "[🔑 SECRETS] .env.example + .gitignore")
+        ),
+        "design_git_1" to mapOf(
+            "en" to LocalizedLessonInfo("GitHub Project: UI Kit & Pull Requests", "Step-by-Step Design Tokens & PR Collaboration"),
+            "zu" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Ikhithi ye-UI ne-Pull Request", "Isinyathelo ngesinyathelo: Imibala ye-UI nokusebenzisana"),
+            "xh" to LocalizedLessonInfo("Iprojekthi ye-GitHub: Ikhithi ye-UI kunye nee-PR", "Inyathelo ngenyathelo: Ii-Tokens zoYilo kunye neNtsebenziswano"),
+            "af" to LocalizedLessonInfo("GitHub-projek: UI-stel en Trekversoeke", "Stap-vir-stap Ontwerp-tokens en Spanwerk"),
+            "nso" to LocalizedLessonInfo("Protšeke ya GitHub: Sedirišwa sa UI le Pull Request", "Kgato ka kgato: Mebala ya Tlhamo le Tirišano"),
+            "tn" to LocalizedLessonInfo("Porojeke ya GitHub: UI Kit le Pull Requests", "Kgato ka kgato: Ditshwantsho tsa Moralo le Tirisanommogo"),
+            "st" to LocalizedLessonInfo("Porojeke ya GitHub: UI Kit le Pull Requests", "Mohato ka mohato: Mebala ya Moralo le Tshebedisano"),
+            "ts" to LocalizedLessonInfo("Phurojeke ya GitHub: UI Kit na Pull Requests", "Goza hi goza: Mivala ya Vuvumbi na ku Tirhisana"),
+            "ss" to LocalizedLessonInfo("Luhlelo lwe-GitHub: Ikhithi ye-UI ne-Pull Request", "Tinyatselo ngatinye: Imibala Yekuklama Nekusebentisana"),
+            "ve" to LocalizedLessonInfo("Thandela ya GitHub: UI Kit na Pull Requests", "Liga nga liga: Mivhala ya Mbumbo na Vhushumisani"),
+            "nr" to LocalizedLessonInfo("Iphrojekthi ye-GitHub: Ikhithi ye-UI ne-Pull Request", "Igadango ngegadango: Imibala Yokuklama Nokubambisana"),
+            "sasl" to LocalizedLessonInfo("[🎨 GITHUB DESIGN] UI Kit & PRs", "[🤝 REVIEW] Design Tokens + Pull Request")
         )
     )
 
@@ -2563,238 +2663,120 @@ object Localization {
         return info?.subtitle ?: "Practical Township Coding"
     }
 
+    fun getStepTitle(stepId: String, lang: String, defaultTitle: String): String {
+        return CurriculumLocalization.getStepTitle(stepId, lang, defaultTitle)
+    }
+
     fun getStepDescription(stepId: String, lang: String, englishDesc: String, zuluDesc: String = ""): String {
-        return when (lang) {
-            "en" -> englishDesc
-            "zu" -> if (zuluDesc.isNotBlank()) zuluDesc else englishDesc
-            "xh" -> {
-                // Authentic isiXhosa translation
-                val xhMap = mapOf(
-                    "html_1_s1" to "Wamkelekile! I-HTML yakha amathambo ewebhusayithi. Namhlanje siza kwakha ivenkile kaMama ekwi-intanethi eSoweto.",
-                    "html_1_s2" to "Bhala isihloko esikhulu sevenkile usebenzisa u-<h1> ukwenzela iwebhusayithi yakho ibonakale ngokucacileyo.",
-                    "html_1_s3" to "Dala uluhlu lweempahla ezinjengesonka nobisi usebenzisa iithegi ze-<ul> kunye ne-<li>.",
-                    "html_2_s1" to "Amaxwebhu e-Form avumela abathengi ukuba ba-ode ngokuthe ngqo kwiwebhusayithi yakho.",
-                    "mobile_1_s1" to "I-Android Compose ikuvumela ukuba wakhe izikrini ezintle ze-app usebenzisa i-declarative UI.",
-                    "ai_1_s1" to "I-AI Prompt Engineering ikunceda ubhale imiyalelo ecacileyo kwi-Gemini AI yoshishino lwasekuhlaleni."
-                )
-                xhMap[stepId] ?: "💡 Isikhokelo sesiXhosa:\n$englishDesc"
-            }
-            "af" -> {
-                // Outentieke Afrikaanse vertaling
-                val afMap = mapOf(
-                    "html_1_s1" to "Welkom! HTML vorm die raamwerk van elke webwerf. Vandag bou ons 'n digitale spaza-winkel vir Mamma.",
-                    "html_1_s2" to "Skryf die hoofopskrif van die winkel met <h1> sodat besoekers jou winkelnaam dadelik sien.",
-                    "html_1_s3" to "Lys produkte soos vars brood en melk met behulp van <p>, <ul> en <li> etikette.",
-                    "html_2_s1" to "Vorms laat township-kliënte toe om bestellings direk op jou webwerf te plaas.",
-                    "mobile_1_s1" to "Android Compose stel jou in staat om inheemse mobiele toepassings met minimale kode te bou.",
-                    "ai_1_s1" to "Leer hoe om Gemini KI te vra vir bemarking en voorraadbestuur vir klein besighede."
-                )
-                afMap[stepId] ?: "💡 Afrikaanse Nota:\n$englishDesc"
-            }
-            "nso" -> {
-                // Tlhahlo ya Sepedi
-                val nsoMap = mapOf(
-                    "html_1_s1" to "O amogetšwe! HTML ke marapo a weposaete e nngwe le e nngwe. Lehono re aga lebenkele la Spaza la ga Mma.",
-                    "html_1_s2" to "Ngwala sehlogo se segolo sa lebenkele o diriša <h1> gore weposaete ya gago e be le leina le le botse.",
-                    "html_1_s3" to "Rulaganya ditšweletšwa tša gago go swana le borotho le maswi o diriša ditheke tša <ul> le <li>.",
-                    "html_2_s1" to "Difomo di dumelela bareki go romela ditaelo tša bona thwii go weposaete ya gago.",
-                    "mobile_1_s1" to "Android Compose e go thuša go aga dikirini tša founu ka mokgwa o bonolo kudu.",
-                    "ai_1_s1" to "Ithute go botšiša Gemini AI dintlha tša go godiša dikgwebo tša setšhaba."
-                )
-                nsoMap[stepId] ?: "💡 Tlhahlo ya Sepedi:\n$englishDesc"
-            }
-            "tn" -> {
-                // Kaelo ya Setswana
-                val tnMap = mapOf(
-                    "html_1_s1" to "O amogetswe! HTML ke lesapo la webosaete nngwe le nngwe. Gompieno re dira bentlele ya Spaza ya ga Mma.",
-                    "html_1_s2" to "Kwala setlhogo se segolo sa bentlele o dirisa <h1> go bontsha leina la bentlele.",
-                    "html_1_s3" to "Dira lenaane la dithoto jaaka borotho le mashi o dirisa ditheke tsa <ul> le <li>.",
-                    "html_2_s1" to "Difomo di letla bareki go dira diotara ka tlhamalalo mo webosaeteng ya gago.",
-                    "mobile_1_s1" to "Android Compose e go thusa go dira skrine sa ntlha sa selefono ka khoutu e e motlhofo.",
-                    "ai_1_s1" to "Ithute go botsa Gemini AI go rulaganya dikgwebo tse dinnye le ditheko."
-                )
-                tnMap[stepId] ?: "💡 Kaelo ya Setswana:\n$englishDesc"
-            }
-            "st" -> {
-                // Tataiso ya Sesotho
-                val stMap = mapOf(
-                    "html_1_s1" to "O amohetswe! HTML ke masapo a sebaka se seng le se seng sa marang-rang. Kajeno re haha lebenkele la Spaza la Mme.",
-                    "html_1_s2" to "Ngola sehlooho se seholo sa lebenkele o sebedisa <h1> ho fa webosaete lebitso le hlollang.",
-                    "html_1_s3" to "Hlahisa lethathamo la thepa e kang bohobe le lebese o sebedisa di-tag tsa <ul> le <li>.",
-                    "html_2_s1" to "Difomo di dumella bareki ho reka thepa ka kotloloho webosaeteng ya hao.",
-                    "mobile_1_s1" to "Android Compose e o thusa ho haha disikirini tsa selefounu ka mokgwa o bobebe.",
-                    "ai_1_s1" to "Ithute ho botsa Gemini AI mabapi le thekiso le taolo ya mabenkele."
-                )
-                stMap[stepId] ?: "💡 Tataiso ya Sesotho:\n$englishDesc"
-            }
-            "ts" -> {
-                // Nkongomiso wa Xitsonga
-                val tsMap = mapOf(
-                    "html_1_s1" to "Ha ku amukela! HTML i marhambu ya sayiti yin'wana ni yin'wana ya web. Namuntlha hi aka xitolo xa Spaza xa Manana.",
-                    "html_1_s2" to "Tsala nhlokomhaka leyikulu ya xitolo hi ku tirhisa <h1> ku nyika webhusayiti vito lero saseka.",
-                    "html_1_s3" to "Xaxameta nhundzu yo fana na vhuredi na masi hi ku tirhisa tithegi ta <ul> na <li>.",
-                    "html_2_s1" to "Tifomo ti pfumelela vaxavi ku oda swilo hi ku kongoma eka webhusayiti ya wena.",
-                    "mobile_1_s1" to "Android Compose yi ku pfuna ku vumba swikirini swa foni hi ku olova ngopfu.",
-                    "ai_1_s1" to "Dyondza ku vutisa Gemini AI mayelana no fambisa mabindzu lamatsongo."
-                )
-                tsMap[stepId] ?: "💡 Nkongomiso wa Xitsonga:\n$englishDesc"
-            }
-            "ss" -> {
-                // Sicondziso se-siSwati
-                val ssMap = mapOf(
-                    "html_1_s1" to "Wemukelekile! HTML ngematsambo awo onkhe mawebhusayithi. Lamuhla sitowakha sitolo seSpaza saMake.",
-                    "html_1_s2" to "Bhala sihloko lesikhulu sesitolo usebentise i-<h1> kuze sitolo sakho sibonakale kahle.",
-                    "html_1_s3" to "Dala luhlu lwemphahla lenjengesinkhwa nelubisi usebentise emathegi e-<ul> ne-<li>.",
-                    "html_2_s1" to "Emafomu avumela emakhasimende kutsi a-ode ngco kuwebhusayithi yakho.",
-                    "mobile_1_s1" to "I-Android Compose ikusita kwakha tikrini tetifoni te-native ngekusebentisa i-UI lesebentako.",
-                    "ai_1_s1" to "Fundza kubuta i-Gemini AI mayelana nekutfutfukisa emabhizinisi lasakhula."
-                )
-                ssMap[stepId] ?: "💡 Sicondziso sesiSwati:\n$englishDesc"
-            }
-            "ve" -> {
-                // Tsumbandila ya Tshivenda
-                val veMap = mapOf(
-                    "html_1_s1" to "No tanganedzwa! HTML ndi marambo a webusaiti inwe na inwe. Namusi ri khou fhatela vhengele la Spaza la Vhomama.",
-                    "html_1_s2" to "Nwalani thoho khulwane ya vhengele nga <h1> u itela uri vhengele li vhonale zwavhudi.",
-                    "html_1_s3" to "Bvisani mutevhe wa thundu dzavho u fana na vhurotho na mafhi nga u shumisa thege dza <ul> na <li>.",
-                    "html_2_s1" to "Fomo dzi vulela vhathengi ndzila ya u oda zwithu nga nungo khashu.",
-                    "mobile_1_s1" to "Android Compose i vha thusa u fhasa zwikirini zwa founu zwa khwine nga khodi thukhu.",
-                    "ai_1_s1" to "Gudani u vhudzisa Gemini AI nga ha mveledziso ya mabindu a tshitshavha."
-                )
-                veMap[stepId] ?: "💡 Tsumbandila ya Tshivenda:\n$englishDesc"
-            }
-            "nr" -> {
-                // Isinqophiso se-isiNdebele
-                val nrMap = mapOf(
-                    "html_1_s1" to "Wamukelekile! I-HTML yakha amathambo woke we-webhusayithi. Namhlanjesi sizakwakha isitolo seSpaza sakaMma.",
-                    "html_1_s2" to "Tlola isihloko esikhulu sesitolo usebenzise u-<h1> ukwenzela bona isitolo sakho sibe nebizo elihle.",
-                    "html_1_s3" to "Dala ihlelo lezinto ezinjengesikwa nebisi usebenzise amathegi we-<ul> kanye na-<li>.",
-                    "html_2_s1" to "Amafomu avumela abathengi bona bathenge ngqo kuseyithi yakho ye-webhu.",
-                    "mobile_1_s1" to "I-Android Compose ikusiza ukwakha amaskrini weselula ngendlela elula khulu.",
-                    "ai_1_s1" to "Funda ukubuza i-Gemini AI ngendlela yokukhulisa amabhizinisi amancani."
-                )
-                nrMap[stepId] ?: "💡 Isinqophiso sesiNdebele:\n$englishDesc"
-            }
-            "sasl" -> "[🤟 SASL SIGNED GUIDE]\n$englishDesc\n[👁️ VISUAL CUE: Watch code indentation & syntax tags.]"
-            else -> englishDesc
-        }
+        return CurriculumLocalization.getStepDescription(stepId, lang, englishDesc, zuluDesc)
     }
 
     fun getStepDescription(stepId: String, lang: String, defaultDesc: String): String {
-        return getStepDescription(stepId, lang, defaultDesc, "")
+        return CurriculumLocalization.getStepDescription(stepId, lang, defaultDesc, "")
+    }
+
+    fun getStepTask(stepId: String, lang: String, defaultTask: String): String {
+        return CurriculumLocalization.getStepTask(stepId, lang, defaultTask)
     }
 
     fun getQuizQuestion(quizId: String, lang: String, englishQ: String, zuluQ: String = ""): String {
-        return when (lang) {
-            "en" -> englishQ
-            "zu" -> if (zuluQ.isNotBlank()) zuluQ else englishQ
-            "xh" -> {
-                val qXh = mapOf(
-                    "q_html_1_1" to "Yintoni injongo ephambili yethegi ye-<h1> kwi-HTML?",
-                    "q_html_1_2" to "Yeyiphi ithegi esetyenziselwa ukwenza uluhlu olungacwangciswanga kwi-HTML?",
-                    "q_mobile_1_1" to "Yeyiphi i-annotation echaza umsebenzi we-UI kwi-Jetpack Compose?",
-                    "q_ai_1_1" to "Yintoni 'prompt' kwi-Generative AI efana ne-Gemini?"
-                )
-                qXh[quizId] ?: "Umbuzo: $englishQ"
-            }
-            "af" -> {
-                val qAf = mapOf(
-                    "q_html_1_1" to "Wat is die hoofdoel van die <h1> merker in HTML?",
-                    "q_html_1_2" to "Watter merker word gebruik om 'n ongeordende lys in HTML te skep?",
-                    "q_mobile_1_1" to "Watter annotasie definieer 'n UI-funksie in Jetpack Compose?",
-                    "q_ai_1_1" to "Wat is 'n 'opdrag' (prompt) in Generatiewe KI soos Gemini?"
-                )
-                qAf[quizId] ?: "Vraag: $englishQ"
-            }
-            "nso" -> {
-                val qNso = mapOf(
-                    "q_html_1_1" to "Maikemišetšo a magolo a theke ya <h1> mo go HTML ke afe?",
-                    "q_html_1_2" to "Ke theke efe yeo e dirišetšwago go dira lenaane le le sa kgethwago?",
-                    "q_mobile_1_1" to "Ke annotation efe yeo e hlalosago mosomo wa UI mo Compose?",
-                    "q_ai_1_1" to "Naa 'prompt' mo go Gemini AI e ra gore eng?"
-                )
-                qNso[quizId] ?: "Potšišo: $englishQ"
-            }
-            "tn" -> {
-                val qTn = mapOf(
-                    "q_html_1_1" to "Maikemisetso a magolo a theke ya <h1> mo HTML ke afe?",
-                    "q_html_1_2" to "Ke theke efe e e dirisiwang go dira lenaane la dithoto mo HTML?",
-                    "q_mobile_1_1" to "Ke annotation efe e e tlhalosang tiro ya UI mo Jetpack Compose?",
-                    "q_ai_1_1" to "'Prompt' mo go Generative AI e raya eng?"
-                )
-                qTn[quizId] ?: "Potso: $englishQ"
-            }
-            "st" -> {
-                val qSt = mapOf(
-                    "q_html_1_1" to "Sepheo se seholo sa theke ya <h1> ho HTML ke sefe?",
-                    "q_html_1_2" to "Ke theke efe e sebedisetswang ho etsa lenane le sa hlophiswang?",
-                    "q_mobile_1_1" to "Ke annotation efe e hlalosang tshebetso ya UI ho Compose?",
-                    "q_ai_1_1" to "'Prompt' ho Gemini AI e bolela eng bakeng sa kgwebo?"
-                )
-                qSt[quizId] ?: "Potso: $englishQ"
-            }
-            "ts" -> {
-                val qTs = mapOf(
-                    "q_html_1_1" to "Xikongomelo lexikulu xa thegi ya <h1> eka HTML i yini?",
-                    "q_html_1_2" to "Hi yihi thegi leyi tirhisiwaka ku endla nxaxamelo wa swilo?",
-                    "q_mobile_1_1" to "Hi yihi annotation leyi hlamuselaka ntirho wa UI eka Compose?",
-                    "q_ai_1_1" to "'Prompt' eka Generative AI yi vula yini?"
-                )
-                qTs[quizId] ?: "Xivutiso: $englishQ"
-            }
-            "ss" -> {
-                val qSs = mapOf(
-                    "q_html_1_1" to "Yini injongo lenkhulu yethegi ye-<h1> ku-HTML?",
-                    "q_html_1_2" to "Ngusiphi sithegi lesisetjentiselwa kwakha luhlu lwetintfo?",
-                    "q_mobile_1_1" to "Nguyiphi i-annotation lechaza umsebenti we-UI ku-Compose?",
-                    "q_ai_1_1" to "Yini i-'prompt' ku-Generative AI lenjenge-Gemini?"
-                )
-                qSs[quizId] ?: "Umbuto: $englishQ"
-            }
-            "ve" -> {
-                val qVe = mapOf(
-                    "q_html_1_1" to "Ndivho khulwane ya thege ya <h1> kha HTML ndi ifhio?",
-                    "q_html_1_2" to "Ndi thege ifhio i no shumiswa u itela mutevhe wa thundu?",
-                    "q_mobile_1_1" to "Ndi annotation ifhio i no talusa mushumo wa UI kha Compose?",
-                    "q_ai_1_1" to "'Prompt' kha Gemini AI i amba mini?"
-                )
-                qVe[quizId] ?: "Mbudziso: $englishQ"
-            }
-            "nr" -> {
-                val qNr = mapOf(
-                    "q_html_1_1" to "Yini intjhebiswano ekulu yethegi ye-<h1> ku-HTML?",
-                    "q_html_1_2" to "Ngiliphi ithegi elisetjenziselwa ukwenza irhelo lezinto?",
-                    "q_mobile_1_1" to "Ngiyiphi i-annotation ehlathulula umsebenzi we-UI ku-Compose?",
-                    "q_ai_1_1" to "Yini i-'prompt' ku-Generative AI efana ne-Gemini?"
-                )
-                qNr[quizId] ?: "Umbuzo: $englishQ"
-            }
-            "sasl" -> "[❓ SASL SIGN QUESTION]: $englishQ"
-            else -> englishQ
-        }
+        return CurriculumLocalization.getQuizQuestion(quizId, lang, englishQ, zuluQ)
     }
 
     fun getQuizQuestion(quizId: String, lang: String, defaultQuestion: String): String {
-        return getQuizQuestion(quizId, lang, defaultQuestion, "")
+        return CurriculumLocalization.getQuizQuestion(quizId, lang, defaultQuestion, "")
+    }
+
+    fun getQuizOption(quizId: String, optionIndex: Int, lang: String, defaultOption: String): String {
+        return CurriculumLocalization.getQuizOption(quizId, optionIndex, lang, defaultOption)
     }
 
     fun getQuizExplanation(quizId: String, lang: String, defaultExp: String): String {
-        if (lang == "en") return defaultExp
-        if (lang == "sasl") return "[💡 SASL EXPLANATION & SIGN NOTATION]: $defaultExp"
-        val prefix = when (lang) {
-            "zu" -> "Incazelo: "
-            "xh" -> "Ingcaciso: "
-            "af" -> "Verduideliking: "
-            "nso" -> "Tlhaloso: "
-            "tn" -> "Tlhaloso: "
-            "st" -> "Tlhaloso: "
-            "ts" -> "Nhlamuselo: "
-            "ss" -> "Inchazelo: "
-            "ve" -> "Thalutshedzo: "
-            "nr" -> "Ihlathululo: "
-            else -> ""
+        return CurriculumLocalization.getQuizExplanation(quizId, lang, defaultExp)
+    }
+
+    fun getCategoryName(category: String, lang: String): String {
+        val key = when (category.trim().lowercase()) {
+            "all" -> "all_categories"
+            "web dev", "web" -> "cat_web_dev"
+            "html" -> "cat_html"
+            "css" -> "cat_css"
+            "javascript", "js" -> "cat_js"
+            "python" -> "cat_python"
+            "mobile dev", "mobile" -> "cat_mobile_dev"
+            "data & ai", "ai" -> "cat_data_ai"
+            "design" -> "cat_design"
+            else -> return category
         }
-        return "$prefix$defaultExp"
+        return translate(key, lang)
+    }
+
+    fun formatMinutes(minutes: Int, lang: String): String {
+        return when (lang) {
+            "zu" -> "$minutes imizuzu"
+            "xh" -> "$minutes imizuzu"
+            "af" -> "$minutes min"
+            "nso" -> "metsotso e $minutes"
+            "tn" -> "metsotso e $minutes"
+            "st" -> "metsotso e $minutes"
+            "ts" -> "$minutes wa timinete"
+            "ss" -> "$minutes imizuzu"
+            "ve" -> "mithethe ya $minutes"
+            "nr" -> "$minutes imizuzu"
+            "sasl" -> "[⏱️ $minutes MIN]"
+            else -> "$minutes mins"
+        }
+    }
+
+    fun getConsoleReadyHint(lang: String): String {
+        return when (lang) {
+            "zu" -> "▶ Cofa u-'Run' ukuze wakhe futhi uhlole ku-simulator"
+            "xh" -> "▶ Cofa u-'Run' ukuze wakhe kwaye uhlole kwi-simulator"
+            "af" -> "▶ Klik 'Run' om te bou en in die rekenaarsimulator te toets"
+            "nso" -> "▶ Kgotla 'Run' go aga le go leka mo go simulator"
+            "tn" -> "▶ Tobetsa 'Run' go aga le go leka mo simulator"
+            "st" -> "▶ Tobetsa 'Run' ho haha le ho leka ho simulator"
+            "ts" -> "▶ Tlanya 'Run' ku aka na ku kambela eka simulator"
+            "ss" -> "▶ Cindzetela 'Run' kute wakhe uphindze uhlole ku-simulator"
+            "ve" -> "▶ Phushani 'Run' u itela u fhaṱa na u ṱola kha simulator"
+            "nr" -> "▶ Gandelela u-'Run' bona wakhe begodu uhlole ku-simulator"
+            "sasl" -> "[▶️ TAP RUN] Preview your code live in desktop simulator!"
+            else -> "▶ Click 'Run Live' to build and run in computer simulator"
+        }
+    }
+
+    fun getQuizScoreSummary(correct: Int, total: Int, lang: String): String {
+        return when (lang) {
+            "zu" -> "Umphumela: $correct / $total"
+            "xh" -> "Amanqaku: $correct / $total"
+            "af" -> "Telling: $correct / $total"
+            "nso" -> "Dipoelo: $correct / $total"
+            "tn" -> "Maduo: $correct / $total"
+            "st" -> "Dintlha: $correct / $total"
+            "ts" -> "Mbuyelo: $correct / $total"
+            "ss" -> "Imiphumela: $correct / $total"
+            "ve" -> "Mvelelo: $correct / $total"
+            "nr" -> "Umphumela: $correct / $total"
+            "sasl" -> "[🎯 SCORE] $correct / $total Correct"
+            else -> "Score: $correct / $total"
+        }
+    }
+
+    fun getNoQuizzesText(lang: String): String {
+        return when (lang) {
+            "zu" -> "Akukho mibuzo etholakalayo okwamanje."
+            "xh" -> "Akukho mibuzo ifumanekayo okwangoku."
+            "af" -> "Geen vasvrae tans beskikbaar nie."
+            "nso" -> "Ga go na dipotšišo tše di hwetšagalago gonabjale."
+            "tn" -> "Ga go na dipotso tse di leng teng jaanong."
+            "st" -> "Ha ho na dipotso tse fumanehang hona jwale."
+            "ts" -> "A ku na swivutiso swa sweswi."
+            "ss" -> "Kute imibuto letfolakalako nyalo."
+            "ve" -> "A hu na mbudziso dzi wanalaho zwino."
+            "nr" -> "Akunamibuzo efumanekako njenganje."
+            "sasl" -> "[⏳ LOADING QUIZ]"
+            else -> "No quiz questions available for this lesson yet."
+        }
     }
 
     fun getLessonsCompletedText(count: Int, lang: String): String {
@@ -2863,6 +2845,75 @@ object Localization {
             "nr" -> listOf("Hlathulula i-<h1> ye-HTML", "Imibala nge-CSS", "Isebenza njani i-button?", "Ibalo ze-Spaza nge-Python")
             "sasl" -> listOf("[HTML] Explain <h1>", "[CSS] Card Colors", "[JS] Button Clicks", "[🐍 PYTHON] Spaza Math")
             else -> listOf("Explain HTML <h1>", "Style cards with CSS", "How do JS buttons work?", "Python Spaza math")
+        }
+    }
+
+    fun getMilestoneHeadline(learnerName: String, concept: String, languageName: String, lang: String): String {
+        val safeName = learnerName.ifBlank { "KodeMamas Learner" }
+        return when (lang) {
+            "zu" -> "$safeName uqede $concept nge-$languageName"
+            "xh" -> "$safeName ugqibe $concept nge-$languageName"
+            "af" -> "$safeName het $concept in $languageName voltooi"
+            "nso" -> "$safeName o feditše $concept ka $languageName"
+            "tn" -> "$safeName o weditse $concept ka $languageName"
+            "st" -> "$safeName o qetile $concept ka $languageName"
+            "ts" -> "$safeName u hetile $concept hi $languageName"
+            "ss" -> "$safeName ucedze $concept nge-$languageName"
+            "ve" -> "$safeName o fhedza $concept nga $languageName"
+            "nr" -> "$safeName uqedile $concept nge-$languageName"
+            "sasl" -> "$safeName finished $concept in $languageName"
+            else -> "$safeName finished $concept in $languageName"
+        }
+    }
+
+    fun getMilestoneBadgeText(lang: String): String {
+        return when (lang) {
+            "zu" -> "IMPUMENDO YEKHODI"
+            "xh" -> "IMPUMELELO YEKHOWUDI"
+            "af" -> "KODERING-MYLPAAL"
+            "nso" -> "KATLEGO YA KHOUTU"
+            "tn" -> "PHENYO YA KHOUTU"
+            "st" -> "KATLEHO YA KHOUTU"
+            "ts" -> "KU HUMELELA KA KHODI"
+            "ss" -> "IMPHUMELELO YEKHODI"
+            "ve" -> "MPUMELELO YA KHOUDU"
+            "nr" -> "IPUMELELO YEKHODI"
+            "sasl" -> "CODING MILESTONE"
+            else -> "CODING MILESTONE"
+        }
+    }
+
+    fun getMilestoneFooterTagline(lang: String): String {
+        return when (lang) {
+            "zu" -> "Funda ukubhala ikhodi ngolimi lwakho"
+            "xh" -> "Funda ukubhala ikhowudi ngolwimi lwakho"
+            "af" -> "Leer kodering in jou eie taal"
+            "nso" -> "Ithute go ngwala khoutu ka leleme la gago"
+            "tn" -> "Ithute go khouta ka puo ya gago"
+            "st" -> "Ithute ho khouta ka puo ya hao"
+            "ts" -> "Dyondza ku tsala khodi hi ririmi ra wena"
+            "ss" -> "Fundza kubhala ikhodi ngelulwimi lwakho"
+            "ve" -> "Gudani u nwala khoudu nga luambo lwanu"
+            "nr" -> "Funda ukutlola ikhodi ngelimi lakho"
+            "sasl" -> "Code in Your South African Language"
+            else -> "Learn coding in your South African language"
+        }
+    }
+
+    fun getShareStoryButtonText(lang: String): String {
+        return when (lang) {
+            "zu" -> "Yabelana ku-Status / Stories"
+            "xh" -> "Yabelana kwi-Status / Stories"
+            "af" -> "Deel na Status / Stories"
+            "nso" -> "Abelana go Status / Stories"
+            "tn" -> "Abelana mo Status / Stories"
+            "st" -> "Arolelana ho Status / Stories"
+            "ts" -> "Avelana eka Status / Stories"
+            "ss" -> "Yabelana ku-Status / Stories"
+            "ve" -> "Kovhekanani kha Status / Stories"
+            "nr" -> "Yabelana ku-Status / Stories"
+            "sasl" -> "[📤 SHARE] 9:16 Status / Story Card"
+            else -> "Share 9:16 Card (WhatsApp / TikTok / IG)"
         }
     }
 }

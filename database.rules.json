@@ -1,0 +1,31 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "progress": {
+          "$lessonId": {
+            ".validate": "newData.hasChildren(['lessonId', 'isCompleted']) && newData.child('lessonId').isString() && newData.child('lessonId').val().length > 0 && newData.child('lessonId').val().length <= 100 && newData.child('isCompleted').isBoolean() && (!newData.child('score').exists() || newData.child('score').isNumber()) && (!newData.child('currentStepIndex').exists() || newData.child('currentStepIndex').isNumber()) && (!newData.child('quizCompleted').exists() || newData.child('quizCompleted').isBoolean()) && (!newData.child('userId').exists() || newData.child('userId').val() === $uid)"
+          }
+        }
+      }
+    },
+    "people": {
+      ".read": "auth != null",
+      "$personId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && (!newData.exists() || newData.child('userId').val() === data.child('userId').val())))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'name', 'role', 'userId']) && newData.child('id').isString() && newData.child('id').val().length > 0 && newData.child('id').val().length <= 128 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 100 && newData.child('role').isString() && newData.child('role').val().length > 0 && newData.child('role').val().length <= 100 && newData.child('userId').isString() && newData.child('userId').val() === auth.uid && (!newData.child('email').exists() || (newData.child('email').isString() && newData.child('email').val().length <= 150)) && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 1000)) && (!newData.child('skills').exists() || (newData.child('skills').isString() && newData.child('skills').val().length <= 500)))"
+      }
+    },
+    "discussions": {
+      ".read": "auth != null",
+      "$postId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('userId').val() === auth.uid) || (data.exists() && data.child('userId').val() === auth.uid && (!newData.exists() || newData.child('userId').val() === data.child('userId').val())))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'userId', 'author', 'content']) && newData.child('id').isString() && newData.child('id').val().length > 0 && newData.child('id').val().length <= 128 && newData.child('userId').isString() && newData.child('userId').val() === auth.uid && newData.child('author').isString() && newData.child('author').val().length > 0 && newData.child('author').val().length <= 100 && newData.child('content').isString() && newData.child('content').val().length > 0 && newData.child('content').val().length <= 2000 && (!newData.child('likes').exists() || newData.child('likes').isNumber()) && (!newData.child('commentCount').exists() || newData.child('commentCount').isNumber()) && (!newData.child('languageCode').exists() || (newData.child('languageCode').isString() && newData.child('languageCode').val().length <= 10)))"
+      }
+    }
+  }
+}

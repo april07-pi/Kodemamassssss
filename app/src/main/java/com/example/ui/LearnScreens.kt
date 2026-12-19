@@ -1,9 +1,6 @@
 package com.example.ui
 
 import android.speech.tts.TextToSpeech
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -55,6 +52,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -75,6 +73,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -94,7 +93,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import java.util.Locale
 import com.example.data.Lesson
 import com.example.data.LessonStep
@@ -112,9 +110,13 @@ fun LearnScreens(
     modifier: Modifier = Modifier
 ) {
     val allLessons by viewModel.allLessons.collectAsState()
+    val allProgress by viewModel.allProgress.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val userProfile by viewModel.userProfile.collectAsState()
     val context = LocalContext.current
+    val completedLessonIds = remember(allProgress) {
+        allProgress.filter { it.isCompleted }.map { it.lessonId }.toSet()
+    }
 
     val categories = listOf("All", "Web Dev", "Python", "Mobile Dev", "Data & AI", "Design")
     val filteredLessons = when (selectedCategory) {
@@ -235,10 +237,13 @@ fun LearnScreens(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(filteredLessons) { lesson ->
+                val isCompleted = lesson.isCompleted || lesson.id in completedLessonIds
                 LessonCardItem(
                     lesson = lesson,
+                    isCompleted = isCompleted,
                     langCode = langCode,
-                    onClick = { viewModel.selectLesson(lesson) }
+                    onClick = { viewModel.selectLesson(lesson) },
+                    onShareMilestone = { viewModel.openMilestoneForLesson(lesson) }
                 )
             }
         }
@@ -248,8 +253,10 @@ fun LearnScreens(
 @Composable
 fun LessonCardItem(
     lesson: Lesson,
+    isCompleted: Boolean = lesson.isCompleted,
     langCode: String = "en",
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onShareMilestone: () -> Unit = {}
 ) {
     val localizedTitle = com.example.ui.theme.Localization.getLessonTitle(lesson.id, langCode)
     val localizedSubtitle = com.example.ui.theme.Localization.getLessonSubtitle(lesson.id, langCode)
@@ -271,11 +278,11 @@ fun LessonCardItem(
         ) {
             Surface(
                 shape = CircleShape,
-                color = if (lesson.isCompleted) MamaTeal.copy(alpha = 0.15f) else MamaAmber.copy(alpha = 0.15f),
+                color = if (isCompleted) MamaTeal.copy(alpha = 0.15f) else MamaAmber.copy(alpha = 0.15f),
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    if (lesson.isCompleted) {
+                    if (isCompleted) {
                         Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = MamaTeal)
                     } else {
                         Icon(imageVector = Icons.Default.PlayArrow, contentDescription = null, tint = MamaAmber)
@@ -293,7 +300,7 @@ fun LessonCardItem(
                 )
 
                 Text(
-                    text = "${lesson.category} • $localizedSubtitle",
+                    text = "${com.example.ui.theme.Localization.getCategoryName(lesson.category, langCode)} • $localizedSubtitle",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     maxLines = 2
@@ -314,7 +321,7 @@ fun LessonCardItem(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${lesson.durationMinutes} mins",
+                            text = com.example.ui.theme.Localization.formatMinutes(lesson.durationMinutes, langCode),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                         )
@@ -349,6 +356,20 @@ fun LessonCardItem(
                     }
                 }
             }
+
+            if (isCompleted) {
+                IconButton(
+                    onClick = onShareMilestone,
+                    modifier = Modifier.testTag("share_lesson_milestone_${lesson.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Share,
+                        contentDescription = com.example.ui.theme.Localization.translate("share", langCode),
+                        tint = MamaTeal,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         }
     }
 }
@@ -372,7 +393,12 @@ fun ActiveLessonSimulator(
     val consoleOutput by viewModel.simulatorConsoleOutput.collectAsState()
 
     val currentStep = steps.getOrNull(currentStepIndex)
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: Guide, 1: Code Studio, 2: Desktop Preview, 3: Quiz
+    val requestedTab by viewModel.requestedLessonTab.collectAsState()
+    var selectedTab by remember(lesson.id) { mutableIntStateOf(requestedTab) } // 0: Guide, 1: Code Studio, 2: Desktop Preview, 3: Quiz
+
+    LaunchedEffect(requestedTab) {
+        selectedTab = requestedTab
+    }
 
     val localizedTitle = com.example.ui.theme.Localization.getLessonTitle(lesson.id, langCode)
     val stepLabel = com.example.ui.theme.Localization.translate("step", langCode)
@@ -454,13 +480,19 @@ fun ActiveLessonSimulator(
             ) {
                 Tab(
                     selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
+                    onClick = {
+                        selectedTab = 0
+                        viewModel.setRequestedLessonTab(0)
+                    },
                     text = { Text(com.example.ui.theme.Localization.translate("hint", langCode), fontSize = 12.sp, maxLines = 1) },
                     icon = { Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 )
                 Tab(
                     selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
+                    onClick = {
+                        selectedTab = 1
+                        viewModel.setRequestedLessonTab(1)
+                    },
                     text = { Text(com.example.ui.theme.Localization.translate("live_code", langCode), fontSize = 12.sp, maxLines = 1) },
                     icon = { Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 )
@@ -468,6 +500,7 @@ fun ActiveLessonSimulator(
                     selected = selectedTab == 2,
                     onClick = {
                         selectedTab = 2
+                        viewModel.setRequestedLessonTab(2)
                         viewModel.executeCodeInSimulator()
                     },
                     text = { Text(com.example.ui.theme.Localization.translate("emulator_preview", langCode), fontSize = 12.sp, maxLines = 1) },
@@ -475,7 +508,10 @@ fun ActiveLessonSimulator(
                 )
                 Tab(
                     selected = selectedTab == 3,
-                    onClick = { selectedTab = 3 },
+                    onClick = {
+                        selectedTab = 3
+                        viewModel.setRequestedLessonTab(3)
+                    },
                     text = { Text(com.example.ui.theme.Localization.translate("quizzes", langCode), fontSize = 12.sp, maxLines = 1) },
                     icon = { Icon(Icons.Default.Quiz, contentDescription = null, modifier = Modifier.size(16.dp)) }
                 )
@@ -494,10 +530,15 @@ fun ActiveLessonSimulator(
                         onFillExample = {
                             viewModel.resetActiveStepCode()
                             selectedTab = 1
+                            viewModel.setRequestedLessonTab(1)
                         },
                         onAskAiHelp = {
-                            val topic = currentStep?.title ?: localizedTitle
-                            val task = currentStep?.taskInstruction ?: ""
+                            val topic = currentStep?.let {
+                                com.example.ui.theme.Localization.getStepTitle(it.id, langCode, it.title)
+                            } ?: localizedTitle
+                            val task = currentStep?.let {
+                                com.example.ui.theme.Localization.getStepTask(it.id, langCode, it.taskInstruction)
+                            } ?: ""
                             viewModel.askAiAbout("Explain step '$topic' in $localizedTitle: $task")
                         }
                     )
@@ -513,6 +554,7 @@ fun ActiveLessonSimulator(
                         onRun = {
                             viewModel.executeCodeInSimulator()
                             selectedTab = 2
+                            viewModel.setRequestedLessonTab(2)
                         }
                     )
                     2 -> DesktopSimulatorBrowserPane(
@@ -523,7 +565,7 @@ fun ActiveLessonSimulator(
                     3 -> QuizPane(
                         quizzes = quizzes,
                         langCode = langCode,
-                        onCompleteLesson = { viewModel.completeActiveLesson() }
+                        onCompleteLesson = { score -> viewModel.completeActiveLesson(score) }
                     )
                 }
             }
@@ -630,11 +672,22 @@ fun GuidePane(
 
     val context = LocalContext.current
     val stepLabel = com.example.ui.theme.Localization.translate("step", langCode).uppercase()
-    val localizedStepDesc = com.example.ui.theme.Localization.getStepDescription(currentStep.id, langCode, currentStep.content)
+    val localizedStepTitle = com.example.ui.theme.Localization.getStepTitle(currentStep.id, langCode, currentStep.title)
+    val localizedStepDesc = com.example.ui.theme.Localization.getStepDescription(
+        stepId = currentStep.id,
+        lang = langCode,
+        englishDesc = currentStep.content,
+        zuluDesc = currentStep.hintsJson
+    )
+    val localizedTaskInstruction = com.example.ui.theme.Localization.getStepTask(
+        stepId = currentStep.id,
+        lang = langCode,
+        defaultTask = currentStep.taskInstruction
+    )
 
-    var ttsReady by remember { mutableStateOf(false) }
-    var isSpeaking by remember { mutableStateOf(false) }
-    val tts = remember(context) {
+    var ttsReady by remember(langCode) { mutableStateOf(false) }
+    var isSpeaking by remember(langCode) { mutableStateOf(false) }
+    val tts = remember(context, langCode) {
         var engine: TextToSpeech? = null
         engine = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -644,6 +697,11 @@ fun GuidePane(
                     "af" -> Locale("af", "ZA")
                     "st" -> Locale("st", "ZA")
                     "tn" -> Locale("tn", "ZA")
+                    "nso" -> Locale("nso", "ZA")
+                    "ts" -> Locale("ts", "ZA")
+                    "ss" -> Locale("ss", "ZA")
+                    "ve" -> Locale("ve", "ZA")
+                    "nr" -> Locale("nr", "ZA")
                     else -> Locale("en", "ZA")
                 }
                 val res = engine?.setLanguage(targetLocale)
@@ -656,13 +714,13 @@ fun GuidePane(
         engine
     }
 
-    DisposableEffect(currentStep.id) {
+    DisposableEffect(currentStep.id, tts) {
         tts.stop()
         isSpeaking = false
         onDispose { }
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(tts) {
         onDispose {
             tts.stop()
             tts.shutdown()
@@ -700,11 +758,11 @@ fun GuidePane(
                         tts.stop()
                         isSpeaking = false
                     } else if (ttsReady) {
-                        val spokenText = "${currentStep.title}. $localizedStepDesc. ${currentStep.taskInstruction}"
+                        val spokenText = "$localizedStepTitle. $localizedStepDesc. $localizedTaskInstruction"
                         tts.speak(spokenText, TextToSpeech.QUEUE_FLUSH, null, "step_${currentStep.id}")
                         isSpeaking = true
                     } else {
-                        Toast.makeText(context, "Audio guide loading...", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, com.example.ui.theme.Localization.translate("listen_btn", langCode) + "...", Toast.LENGTH_SHORT).show()
                     }
                 },
                 shape = RoundedCornerShape(20.dp),
@@ -736,7 +794,7 @@ fun GuidePane(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = currentStep.title,
+            text = localizedStepTitle,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
@@ -768,7 +826,7 @@ fun GuidePane(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = currentStep.taskInstruction,
+                    text = localizedTaskInstruction,
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -979,7 +1037,7 @@ fun CodeEditorPane(
                     Text("Ready", color = Color.Gray, fontSize = 11.sp)
                 }
                 Text(
-                    text = if (consoleOutput.isBlank()) "▶ Click 'Run Live' to build and run in computer simulator" else consoleOutput,
+                    text = if (consoleOutput.isBlank()) com.example.ui.theme.Localization.getConsoleReadyHint(langCode) else consoleOutput,
                     color = Color(0xFFD1D5DB),
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
@@ -999,6 +1057,8 @@ fun DesktopSimulatorBrowserPane(
     consoleOutput: String,
     onReload: () -> Unit
 ) {
+    var reloadTrigger by remember { mutableIntStateOf(0) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1023,7 +1083,7 @@ fun DesktopSimulatorBrowserPane(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Traffic light buttons (Red, Yellow, Green)
@@ -1033,7 +1093,7 @@ fun DesktopSimulatorBrowserPane(
                             Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(Color(0xFF27C93F)))
                         }
 
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
 
                         // Browser Address Bar
                         Surface(
@@ -1058,60 +1118,40 @@ fun DesktopSimulatorBrowserPane(
                                     fontSize = 12.sp,
                                     color = Color(0xFF475569),
                                     fontFamily = FontFamily.Monospace,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
 
                         IconButton(
-                            onClick = onReload,
-                            modifier = Modifier.size(28.dp)
+                            onClick = {
+                                reloadTrigger += 1
+                                onReload()
+                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("reload_desktop_browser_button")
                         ) {
-                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reload", modifier = Modifier.size(16.dp))
+                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reload", modifier = Modifier.size(18.dp))
                         }
                     }
                 }
 
                 Divider(color = Color(0xFFE2E8F0))
 
-                // 2. Offline WebView Browser Screen
-                Box(
+                // 2. Offline WebView Browser Screen (Lifecycle-safe & crash-guarded)
+                SafeOfflineWebView(
+                    rawCode = code,
+                    consoleOutput = consoleOutput,
+                    reloadTrigger = reloadTrigger,
+                    onRequestReload = onReload,
                     modifier = Modifier
                         .fillMaxSize()
                         .weight(1f)
-                ) {
-                    AndroidView(
-                        factory = { context ->
-                            WebView(context).apply {
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.loadWithOverviewMode = true
-                                settings.useWideViewPort = true
-                                webViewClient = WebViewClient()
-                                webChromeClient = WebChromeClient()
-                                loadDataWithBaseURL(
-                                    "https://kodemamas.local/",
-                                    code,
-                                    "text/html",
-                                    "UTF-8",
-                                    null
-                                )
-                            }
-                        },
-                        update = { webView ->
-                            webView.loadDataWithBaseURL(
-                                "https://kodemamas.local/",
-                                code,
-                                "text/html",
-                                "UTF-8",
-                                null
-                            )
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                )
             }
         }
     }
@@ -1121,17 +1161,27 @@ fun DesktopSimulatorBrowserPane(
 fun QuizPane(
     quizzes: List<QuizQuestion>,
     langCode: String = "en",
-    onCompleteLesson: () -> Unit = {}
+    onCompleteLesson: (Int) -> Unit = {}
 ) {
     if (quizzes.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(com.example.ui.theme.Localization.translate("knowledge_check", langCode))
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = com.example.ui.theme.Localization.getNoQuizzesText(langCode),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center
+            )
         }
         return
     }
 
-    var answers by remember { mutableStateOf(mutableMapOf<String, Int>()) }
+    var answers by remember(quizzes) { mutableStateOf(mapOf<String, Int>()) }
     val allAnswered = answers.size >= quizzes.size
+    val correctCount = quizzes.count { answers[it.id] == it.correctAnswer }
 
     LazyColumn(
         modifier = Modifier
@@ -1140,8 +1190,17 @@ fun QuizPane(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(quizzes) { q ->
-            val localizedQuestion = com.example.ui.theme.Localization.getQuizQuestion(q.id, langCode, q.question)
-            val localizedExplanation = com.example.ui.theme.Localization.getQuizExplanation(q.id, langCode, q.explanation)
+            val localizedQuestion = com.example.ui.theme.Localization.getQuizQuestion(
+                quizId = q.id,
+                lang = langCode,
+                englishQ = q.question,
+                zuluQ = q.questionLocalized
+            )
+            val localizedExplanation = com.example.ui.theme.Localization.getQuizExplanation(
+                quizId = q.id,
+                lang = langCode,
+                defaultExp = q.explanation
+            )
             Card(
                 shape = RoundedCornerShape(12.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
@@ -1159,14 +1218,21 @@ fun QuizPane(
                     val options = listOf(q.optionA, q.optionB, q.optionC, q.optionD)
 
                     options.forEachIndexed { index, opt ->
+                        val localizedOption = com.example.ui.theme.Localization.getQuizOption(
+                            quizId = q.id,
+                            optionIndex = index,
+                            lang = langCode,
+                            defaultOption = opt
+                        )
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable {
                                     answers = answers.toMutableMap().apply { put(q.id, index) }
                                 }
-                                .padding(vertical = 4.dp),
+                                .padding(vertical = 4.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
@@ -1176,7 +1242,11 @@ fun QuizPane(
                                 }
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(text = opt, fontSize = 14.sp)
+                            Text(
+                                text = localizedOption,
+                                fontSize = 14.sp,
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
 
@@ -1210,13 +1280,31 @@ fun QuizPane(
 
         if (allAnswered) {
             item {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MamaTeal.copy(alpha = 0.12f),
+                    border = BorderStroke(1.dp, MamaTeal.copy(alpha = 0.35f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = com.example.ui.theme.Localization.getQuizScoreSummary(correctCount, quizzes.size, langCode),
+                        fontWeight = FontWeight.Bold,
+                        color = MamaTeal,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 10.dp, horizontal = 12.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
                 Button(
-                    onClick = onCompleteLesson,
+                    onClick = { onCompleteLesson(correctCount) },
                     colors = ButtonDefaults.buttonColors(containerColor = MamaTeal),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
+                        .testTag("quiz_complete_lesson_button")
                 ) {
                     AutoFitText(
                         text = com.example.ui.theme.Localization.translate("lesson_completed", langCode) + " (+50 XP)",

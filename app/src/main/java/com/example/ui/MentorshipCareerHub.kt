@@ -77,21 +77,21 @@ fun MentorshipCareerHub(
     val mentors = listOf(
         Mentor(
             id = "m_1",
-            name = "Nomsa Khumalo",
-            title = "Senior Frontend Engineer & Mom of 2",
-            company = "TechBridge Africa",
-            bio = "Self-taught mom developer who transitioned into full-time remote software engineering.",
-            specialty = "HTML/CSS, Flexbox, First Portfolio Review",
-            availableSlot = "Wednesdays @ 20:00 (Post-bedtime slot)"
+            name = "Nokwazi Nobuhle Xaba",
+            title = "Founder & Lead Tech Mentor (IT & Computer Science)",
+            company = "KodeMamas • Bloemfontein",
+            bio = "Founder of KodeMamas empowering South African mothers, girls, and communities through accessible coding & GitHub projects.",
+            specialty = "HTML/CSS/JS, Python, Kotlin & GitHub Portfolio Reviews",
+            availableSlot = "Wednesdays @ 20:00 (Evening mentorship slot)"
         ),
         Mentor(
             id = "m_2",
-            name = "Amina Diallo",
-            title = "Mobile & Web Tech Lead",
-            company = "SpazaPay",
-            bio = "Specializes in building lightweight offline-first tools for grassroots businesses.",
-            specialty = "JavaScript, Mobile Apps, Local Freelancing",
-            availableSlot = "Saturdays @ 10:00 AM (Family morning)"
+            name = "KodeMamas Peer Study Circle",
+            title = "Community Coding & GitHub Review Group",
+            company = "South African Community Network",
+            bio = "Collaborative weekend study sessions focused on offline-first mobile tools, Git workflows, and portfolio readiness.",
+            specialty = "GitHub Pages, Android Compose, AI & Data Projects",
+            availableSlot = "Saturdays @ 10:00 AM (Weekend study session)"
         )
     )
 
@@ -129,19 +129,21 @@ fun MentorshipCareerHub(
 
         // Stage 1
         item {
-            val stage1Completed = completedCount >= 4
-            val stage1InProgress = completedCount in 1..3
+            val stage1Total = 12
+            val stage1DoneCount = completedCount.coerceAtMost(stage1Total)
+            val stage1Completed = completedCount >= stage1Total
+            val stage1Pct = ((stage1DoneCount.toFloat() / stage1Total.toFloat()) * 100f).toInt().coerceIn(0, 100)
             val stage1Status = when {
-                stage1Completed -> "COMPLETED ✅"
-                stage1InProgress -> "IN PROGRESS ($completedCount / 4)"
+                stage1Completed -> "COMPLETED ✅ (100%)"
+                stage1DoneCount > 0 -> "IN PROGRESS ($stage1DoneCount / $stage1Total • $stage1Pct%)"
                 else -> "NOT STARTED (0%)"
             }
-            val stage1Progress = (completedCount.toFloat() / 4f).coerceIn(0f, 1f)
+            val stage1Progress = (stage1DoneCount.toFloat() / stage1Total.toFloat()).coerceIn(0f, 1f)
 
             RoadmapStageCard(
                 stageNumber = "STAGE 1",
-                title = "Frontend Foundations & Web Storefronts",
-                description = "Master HTML5 tags, CSS layouts, and deploy your first interactive local business site.",
+                title = "Frontend Foundations & GitHub Pages",
+                description = "Master HTML5, CSS, JavaScript, and publish your first local business website on GitHub.",
                 statusText = stage1Status,
                 progress = stage1Progress,
                 isCompleted = stage1Completed,
@@ -151,19 +153,21 @@ fun MentorshipCareerHub(
 
         // Stage 2
         item {
-            val stage2Completed = completedCount >= 7
-            val stage2InProgress = completedCount in 4..6
+            val stage2Total = 8
+            val stage2DoneCount = (completedCount - 12).coerceIn(0, stage2Total)
+            val stage2Completed = completedCount >= 20
+            val stage2Pct = ((stage2DoneCount.toFloat() / stage2Total.toFloat()) * 100f).toInt().coerceIn(0, 100)
             val stage2Status = when {
-                stage2Completed -> "COMPLETED ✅"
-                stage2InProgress -> "IN PROGRESS (${completedCount - 4} / 3)"
-                else -> "UPCOMING 🔒"
+                stage2Completed -> "COMPLETED ✅ (100%)"
+                completedCount >= 12 -> "IN PROGRESS ($stage2DoneCount / $stage2Total • $stage2Pct%)"
+                else -> "UPCOMING 🔒 (0%)"
             }
-            val stage2Progress = if (completedCount < 4) 0f else ((completedCount - 4).toFloat() / 3f).coerceIn(0f, 1f)
+            val stage2Progress = (stage2DoneCount.toFloat() / stage2Total.toFloat()).coerceIn(0f, 1f)
 
             RoadmapStageCard(
                 stageNumber = "STAGE 2",
-                title = "JavaScript Interactivity & Data Logic",
-                description = "Write calculations, cart mechanisms, and Python data scripts for household cashflow.",
+                title = "Python Logic, Mobile Apps & Git Repos",
+                description = "Build Python automation, Jetpack Compose Android apps, and structured GitHub repositories.",
                 statusText = stage2Status,
                 progress = stage2Progress,
                 isCompleted = stage2Completed,
@@ -173,19 +177,21 @@ fun MentorshipCareerHub(
 
         // Stage 3
         item {
-            val stage3Completed = completedCount >= 10
-            val stage3InProgress = completedCount in 7..9
+            val stage3Total = 8
+            val stage3DoneCount = (completedCount - 20).coerceIn(0, stage3Total)
+            val stage3Completed = completedCount >= 28
+            val stage3Pct = ((stage3DoneCount.toFloat() / stage3Total.toFloat()) * 100f).toInt().coerceIn(0, 100)
             val stage3Status = when {
-                stage3Completed -> "COMPLETED ✅"
-                stage3InProgress -> "IN PROGRESS (${completedCount - 7} / 3)"
-                else -> "UPCOMING 🔒"
+                stage3Completed -> "COMPLETED ✅ (100%)"
+                completedCount >= 20 -> "IN PROGRESS ($stage3DoneCount / $stage3Total • $stage3Pct%)"
+                else -> "UPCOMING 🔒 (0%)"
             }
-            val stage3Progress = if (completedCount < 7) 0f else ((completedCount - 7).toFloat() / 3f).coerceIn(0f, 1f)
+            val stage3Progress = (stage3DoneCount.toFloat() / stage3Total.toFloat()).coerceIn(0f, 1f)
 
             RoadmapStageCard(
                 stageNumber = "STAGE 3",
-                title = "Freelance & Flexible Tech Employment",
-                description = "Build a capstone portfolio and freelance with local businesses and remote gigs.",
+                title = "Data, AI, Design & GitHub Portfolios",
+                description = "Protect API keys safely, collaborate with Pull Requests, and showcase real GitHub projects.",
                 statusText = stage3Status,
                 progress = stage3Progress,
                 isCompleted = stage3Completed,

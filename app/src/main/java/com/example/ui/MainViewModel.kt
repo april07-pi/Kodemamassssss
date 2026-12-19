@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.*
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -151,6 +152,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val activeQuizQuestions: StateFlow<List<QuizQuestion>> = _activeQuizQuestions.asStateFlow()
     val currentActiveQuiz: StateFlow<List<QuizQuestion>> = _activeQuizQuestions.asStateFlow()
 
+    private val _requestedLessonTab = MutableStateFlow(0)
+    val requestedLessonTab: StateFlow<Int> = _requestedLessonTab.asStateFlow()
+
+    fun setRequestedLessonTab(tabIndex: Int) {
+        _requestedLessonTab.value = tabIndex
+    }
+
+    private var prepopulateJob: Job? = null
+    private var lessonLoadJob: Job? = null
+
     fun executeCodeInSimulator() {
         runSimulatorCode()
     }
@@ -169,17 +180,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         completeStep()
     }
 
-    fun completeActiveLesson() {
+    private val _activeMilestone = MutableStateFlow<LessonMilestone?>(null)
+    val activeMilestone: StateFlow<LessonMilestone?> = _activeMilestone.asStateFlow()
+
+    fun dismissMilestone() {
+        _activeMilestone.value = null
+    }
+
+    fun openMilestoneForLesson(lesson: Lesson) {
+        val progress = allProgress.value.find { it.lessonId == lesson.id }
+        val completedTotal = allProgress.value.count { it.isCompleted }.coerceAtLeast(1)
+        _activeMilestone.value = LessonMilestone(
+            lessonId = lesson.id,
+            category = lesson.category,
+            conceptEnglish = lesson.title,
+            langCode = _currentLanguageCode.value,
+            xpEarned = 50,
+            quizScore = progress?.score ?: 0,
+            totalQuizzes = 2,
+            completedLessonsTotal = completedTotal
+        )
+    }
+
+    fun completeActiveLesson(quizScoreOverride: Int? = null) {
         val current = _currentActiveLesson.value ?: return
+        val finalScore = quizScoreOverride ?: _quizScore.value
+        val totalQuizzes = _activeQuizQuestions.value.size
+        val activeLang = _currentLanguageCode.value
+        val alreadyCompleted = allProgress.value.count { it.isCompleted }
+        val nextCompletedTotal = if (allProgress.value.any { it.lessonId == current.id && it.isCompleted }) {
+            alreadyCompleted.coerceAtLeast(1)
+        } else {
+            alreadyCompleted + 1
+        }
         viewModelScope.launch {
             repository.saveUserProgress(
                 lessonId = current.id,
                 stepIndex = _currentActiveSteps.value.size,
                 completed = true,
                 quizCompleted = true,
-                score = _quizScore.value
+                score = finalScore
             )
             _currentActiveLesson.value = null
+            _currentActiveSteps.value = emptyList()
+            _activeQuizQuestions.value = emptyList()
+            _requestedLessonTab.value = 0
+            _activeMilestone.value = LessonMilestone(
+                lessonId = current.id,
+                category = current.category,
+                conceptEnglish = current.title,
+                langCode = activeLang,
+                xpEarned = 50,
+                quizScore = finalScore,
+                totalQuizzes = totalQuizzes,
+                completedLessonsTotal = nextCompletedTotal
+            )
         }
     }
 
@@ -222,33 +277,74 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.Eagerly, "••••••••")
 
     // Cryptographic Authentication & Password Management State
-    private val _isAuthenticated = MutableStateFlow(prefs.getBoolean("user_authenticated", true))
+    private val _isAuthenticated = MutableStateFlow(prefs.getBoolean(KEY_USER_AUTHENTICATED, true))
     val isAuthenticated: StateFlow<Boolean> = _isAuthenticated.asStateFlow()
 
     fun setSecurePassword(plainTextPassword: String): Boolean {
         if (plainTextPassword.length < 6) return false
         val hashResult = SecurityUtils.hashPassword(plainTextPassword)
         prefs.edit()
-            .putString("auth_pwd_hash", hashResult.hashBase64)
-            .putString("auth_pwd_salt", hashResult.saltBase64)
-            .putBoolean("has_set_password", true)
-            .apply()
+            .putString(KEY_AUTH_PWD_HASH, hashResult.hashBase64)
+            .putString(KEY_AUTH_PWD_SALT, hashResult.saltBase64)
+            .putInt(KEY_AUTH_PWD_ITERATIONS, hashResult.iterations)
+            .putString(KEY_AUTH_PWD_ALGORITHM, hashResult.algorithm)
+            .putBoolean(KEY_HAS_SET_PASSWORD, true)
+            .putBoolean(KEY_USER_AUTHENTICATED, true)
+            .commit()
         _isAuthenticated.value = true
         return true
     }
 
     fun verifyAndLogin(candidatePassword: String): Boolean {
-        val storedHash = prefs.getString("auth_pwd_hash", null) ?: return false
-        val storedSalt = prefs.getString("auth_pwd_salt", null) ?: return false
-        val valid = SecurityUtils.verifyPassword(candidatePassword, storedHash, storedSalt)
+        val storedHash = prefs.getString(KEY_AUTH_PWD_HASH, null) ?: return false
+        val storedSalt = prefs.getString(KEY_AUTH_PWD_SALT, null) ?: return false
+        val storedAlgorithm = prefs.getString(
+            KEY_AUTH_PWD_ALGORITHM,
+            SecurityUtils.ALGORITHM_LEGACY_SHA256
+        ) ?: SecurityUtils.ALGORITHM_LEGACY_SHA256
+        val storedIterations = if (storedAlgorithm == SecurityUtils.ALGORITHM_PBKDF2_SHA256) {
+            prefs.getInt(KEY_AUTH_PWD_ITERATIONS, SecurityUtils.DEFAULT_PBKDF2_ITERATIONS)
+        } else {
+            0
+        }
+
+        val valid = SecurityUtils.verifyPassword(
+            candidate = candidatePassword,
+            storedHash = storedHash,
+            storedSalt = storedSalt,
+            iterations = storedIterations,
+            algorithm = storedAlgorithm
+        )
         if (valid) {
+            val editor = prefs.edit().putBoolean(KEY_USER_AUTHENTICATED, true)
+            if (SecurityUtils.needsRehash(storedIterations, storedAlgorithm)) {
+                val upgraded = SecurityUtils.hashPassword(candidatePassword)
+                editor
+                    .putString(KEY_AUTH_PWD_HASH, upgraded.hashBase64)
+                    .putString(KEY_AUTH_PWD_SALT, upgraded.saltBase64)
+                    .putInt(KEY_AUTH_PWD_ITERATIONS, upgraded.iterations)
+                    .putString(KEY_AUTH_PWD_ALGORITHM, upgraded.algorithm)
+            }
+            editor.commit()
             _isAuthenticated.value = true
         }
         return valid
     }
 
     fun logout() {
+        prefs.edit()
+            .putBoolean(KEY_USER_AUTHENTICATED, false)
+            .commit()
         _isAuthenticated.value = false
+    }
+
+    private companion object {
+        const val KEY_USER_AUTHENTICATED = "user_authenticated"
+        const val KEY_AUTH_PWD_HASH = "auth_pwd_hash"
+        const val KEY_AUTH_PWD_SALT = "auth_pwd_salt"
+        const val KEY_AUTH_PWD_ITERATIONS = "auth_pwd_iterations"
+        const val KEY_AUTH_PWD_ALGORITHM = "auth_pwd_algorithm"
+        const val KEY_HAS_SET_PASSWORD = "has_set_password"
     }
 
     // Google Search Grounding & Gemini AI Status
@@ -319,8 +415,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             else -> "FREE"
         }
 
-        val isApprovedAdmin = SecurityUtils.hasAdminAccess(userProfile.value?.role, userProfile.value?.email)
-        val newStatus = if (isApprovedAdmin) "VERIFIED" else "PENDING_VERIFICATION"
+        // Payment verification must be performed server-side; local role/email hints
+        // cannot self-verify EFT references on-device.
+        val newStatus = "PENDING_VERIFICATION"
         val now = System.currentTimeMillis()
 
         prefs.edit()
@@ -336,20 +433,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _paymentTimestamp.value = now
 
         viewModelScope.launch {
-            val isPrem = (cleanTier == "PREMIUM")
-            repository.updatePremiumStatus(isPrem)
+            // Do not elevate remote/local premium entitlement until verified server-side.
+            repository.updatePremiumStatus(false)
         }
         return true
     }
 
+    /**
+     * Marks a payment reference as awaiting server-side verification rather than
+     * trusting a locally stored profile role or email to finalize payment status.
+     */
     fun verifyPaymentByAdmin() {
-        if (!SecurityUtils.hasAdminAccess(userProfile.value?.role, userProfile.value?.email)) return
-        prefs.edit().putString("payment_status", "VERIFIED").apply()
-        _paymentStatus.value = "VERIFIED"
-        viewModelScope.launch {
-            val isPrem = (_currentPlanTier.value == "PREMIUM")
-            repository.updatePremiumStatus(isPrem)
-        }
+        val currentRef = _paymentReference.value
+        if (!SecurityUtils.isValidPaymentReference(currentRef)) return
+        prefs.edit().putString("payment_status", "PENDING_VERIFICATION").apply()
+        _paymentStatus.value = "PENDING_VERIFICATION"
     }
 
     fun activatePlan(tier: String, reference: String = "") {
@@ -403,9 +501,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        viewModelScope.launch {
-            // Populate database if empty
+        prepopulateJob = viewModelScope.launch {
+            // Populate database if empty or upgrade needs steps/quizzes refreshed
             repository.prepopulateDatabaseIfEmpty()
+        }
+
+        viewModelScope.launch {
+            prepopulateJob?.join()
 
             // Ensure the AI Helper has the requested system request discussion from the screenshot
             launch {
@@ -459,26 +561,39 @@ Think like a tech leader: If you were creating a system request to solve a chall
     }
 
     fun selectLesson(lesson: Lesson) {
-        viewModelScope.launch {
-            _currentActiveLesson.value = lesson
-            _currentStepIndex.value = 0
-            _editorText.value = ""
-            _simulatorOutput.value = ""
-            _simulatorSuccess.value = false
-            _quizFinished.value = false
-            _quizScore.value = 0
-            
+        lessonLoadJob?.cancel()
+        _showCourseDetail.value = false
+        _currentActiveLesson.value = lesson
+        _currentStepIndex.value = 0
+        _requestedLessonTab.value = 0
+        _editorText.value = ""
+        _simulatorOutput.value = ""
+        _simulatorSuccess.value = false
+        _activeQuizQuestions.value = emptyList()
+        _quizQuestionIndex.value = 0
+        _selectedAnswerIndex.value = -1
+        _quizChecked.value = false
+        _quizCorrect.value = false
+        _quizScore.value = 0
+        _quizFinished.value = false
+
+        lessonLoadJob = viewModelScope.launch {
+            prepopulateJob?.join()
+            // Guarantee DB has all steps & quizzes even on immediate click
+            repository.prepopulateDatabaseIfEmpty()
+
             // Record that user started this lesson so progress increases
             repository.recordLessonStarted(lesson.id)
 
-            // Collect steps for active lesson
-            repository.getStepsForLesson(lesson.id).collect { steps ->
-                _currentActiveSteps.value = steps
-                // Initialize default editor code snippet for step index 0
-                if (steps.isNotEmpty()) {
-                    _editorText.value = steps[0].codeSnippet
-                }
+            // Load both steps and quizzes immediately so Guide & Quizzes tabs both work right away
+            val steps = repository.getStepsForLesson(lesson.id).firstOrNull() ?: emptyList()
+            _currentActiveSteps.value = steps
+            if (steps.isNotEmpty()) {
+                _editorText.value = steps[0].codeSnippet
             }
+
+            val quizzes = repository.getQuizForLesson(lesson.id).firstOrNull() ?: emptyList()
+            _activeQuizQuestions.value = quizzes
         }
     }
 
@@ -521,9 +636,12 @@ Think like a tech leader: If you were creating a system request to solve a chall
     }
 
     fun closeActiveLesson() {
+        lessonLoadJob?.cancel()
         _currentActiveLesson.value = null
         _currentActiveSteps.value = emptyList()
+        _activeQuizQuestions.value = emptyList()
         _currentStepIndex.value = 0
+        _requestedLessonTab.value = 0
     }
 
     fun setStepIndex(index: Int) {
@@ -572,6 +690,37 @@ Think like a tech leader: If you were creating a system request to solve a chall
             _simulatorOutput.value = "Error: Input text is empty. Enter your coding statement first!"
             _simulatorSuccess.value = false
             return
+        }
+
+        // Dedicated GitHub Project terminal & workflow simulator across all categories
+        if (currentLesson.id.endsWith("_git_1") || currentCode.contains("git ") || currentCode.contains(".gitignore") || currentCode.contains("README")) {
+            when {
+                currentCode.contains("git init") && currentCode.contains("git commit") -> {
+                    _simulatorOutput.value = "🐙 GitHub Terminal Output:\nInitialized empty Git repository in .git/\nStaged files -> Created commit on main!\n\n✅ Step verified! Your local save-point is safely recorded."
+                    _simulatorSuccess.value = true
+                    return
+                }
+                currentCode.contains("git push") || currentCode.contains("origin main") -> {
+                    _simulatorOutput.value = "🐙 GitHub Cloud Push Output:\nEnumerating objects: 8, done.\nTo https://github.com/kodemamas-learner/project.git\n * [new branch] main -> main\n\n🚀 Live on GitHub! Ready to share or enable GitHub Pages."
+                    _simulatorSuccess.value = true
+                    return
+                }
+                currentCode.contains("git checkout") || currentCode.contains("git merge") -> {
+                    _simulatorOutput.value = "🐙 Git Branch Output:\nSwitched branch safely without breaking main!\nBranch tested and merged cleanly.\n\n✅ Branch workflow mastered!"
+                    _simulatorSuccess.value = true
+                    return
+                }
+                currentCode.contains(".gitignore") || currentCode.contains(".env.example") -> {
+                    _simulatorOutput.value = "🔐 GitHub Security Check:\n✅ Secrets (.env / local.properties / keystore) ignored!\nOnly safe template & starter code will be pushed publicly."
+                    _simulatorSuccess.value = true
+                    return
+                }
+                currentCode.contains("# ") || currentCode.contains("README") || currentCode.contains("requirements.txt") || currentCode.contains("git add") -> {
+                    _simulatorOutput.value = "🐙 GitHub Repo Structure Output:\n✅ README.md & project files staged cleanly!\nRun 'git commit' or 'git push' in the next step."
+                    _simulatorSuccess.value = true
+                    return
+                }
+            }
         }
 
         when (currentLesson.category) {
@@ -654,7 +803,7 @@ Think like a tech leader: If you were creating a system request to solve a chall
                         _simulatorSuccess.value = true
                     }
                     currentCode.contains("def") && currentCode.contains("generate_receipt") -> {
-                        _simulatorOutput.value = "🐍 Python Terminal Output:\nKodeMamas Spaza - Thanks Thandi! Total Paid: R145.50\n\n✅ Automated receipt generator function verified!"
+                        _simulatorOutput.value = "🐍 Python Terminal Output:\nKodeMamas Spaza - Thanks Nokwazi! Total Paid: R145.50\n\n✅ Automated receipt generator function verified!"
                         _simulatorSuccess.value = true
                     }
                     else -> {
@@ -686,7 +835,7 @@ Think like a tech leader: If you were creating a system request to solve a chall
             "Data & AI" -> {
                 when {
                     currentCode.contains("prompt") || currentCode.contains("Gemini") || currentCode.contains("role") -> {
-                        _simulatorOutput.value = "🤖 Gemini AI Prompt Execution:\nMama Ruth Persona Active:\n'Sanibonani! Here is your custom marketing broadcast for fresh produce in isiZulu.'"
+                        _simulatorOutput.value = "🤖 Gemini AI Prompt Execution:\nKodeMamas AI Study Buddy Active:\n'Sanibonani! Here is your custom marketing broadcast for fresh produce in isiZulu.'"
                         _simulatorSuccess.value = true
                     }
                     currentCode.contains("pandas") || currentCode.contains("df") || currentCode.contains("describe") || currentCode.contains("read_csv") -> {
@@ -731,21 +880,13 @@ Think like a tech leader: If you were creating a system request to solve a chall
             val currentLesson = _currentActiveLesson.value ?: return@launch
             val steps = _currentActiveSteps.value
             val currentIdx = _currentStepIndex.value
-            
-            if (currentIdx == steps.size - 1) {
-                // Lesson steps finished -> Load interactive quiz questions
-                repository.getQuizForLesson(currentLesson.id).collect { questions ->
-                    _activeQuizQuestions.value = questions
-                    _quizQuestionIndex.value = 0
-                    _selectedAnswerIndex.value = -1
-                    _quizChecked.value = false
-                    _quizCorrect.value = false
-                    _quizScore.value = 0
-                    _quizFinished.value = false
-                    
-                    // Trigger navigation to quiz state
-                    _currentActiveSteps.value = emptyList() // clear steps to open quiz
+
+            if (steps.isEmpty() || currentIdx >= steps.size - 1) {
+                if (_activeQuizQuestions.value.isEmpty()) {
+                    _activeQuizQuestions.value =
+                        repository.getQuizForLesson(currentLesson.id).firstOrNull() ?: emptyList()
                 }
+                _requestedLessonTab.value = 3
             } else {
                 val nextIdx = currentIdx + 1
                 setStepIndex(nextIdx)
@@ -974,10 +1115,9 @@ Think like a tech leader: If you were creating a system request to solve a chall
     }
 
     fun claimPremiumUpgrade() {
-        // Only administrative accounts or verified payment references can activate premium
-        if (SecurityUtils.hasAdminAccess(userProfile.value?.role, userProfile.value?.email)) {
-            submitPaymentReference("PREMIUM", "ADMIN_VERIFIED_${System.currentTimeMillis().toString().takeLast(6)}")
-        }
+        // Local profile attributes must not self-authorize premium upgrades.
+        // Upgrades require a verified server-side payment record.
+        android.util.Log.i("KodeMamasBilling", "Premium upgrade requires server-side payment verification")
     }
 
     fun cancelPremium() {

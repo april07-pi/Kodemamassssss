@@ -13,8 +13,8 @@ android {
     applicationId = "com.aistudio.kodemamas.hftxyz"
     minSdk = 24
     targetSdk = 36
-    versionCode = 38
-    versionName = "38.0"
+    versionCode = 41
+    versionName = "41.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -82,6 +82,10 @@ configurations.all {
 secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
+}
+
+ksp {
+  arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // Some unused dependencies are commented out below instead of being removed.

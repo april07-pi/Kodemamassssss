@@ -1072,23 +1072,32 @@ fun KodeMamasHomeView(
     val activeLesson by viewModel.currentActiveLesson.collectAsState()
     var selectedCategory by remember { mutableStateOf("Web Dev") }
 
-    // Dynamic Weekly Progress Calculation:
-    // Starts at 0% when the user hasn't completed or started any lessons, and increases dynamically as the user starts & progresses!
-    val weeklyTarget = 10
-    val completedLessonsCount = progressList.count { it.isCompleted }
-    val inProgressCount = progressList.count { !it.isCompleted && (it.currentStepIndex > 0 || it.quizCompleted) }
-
-    val partialProgress = if (completedLessonsCount == 0 && (inProgressCount > 0 || activeLesson != null)) {
-        0.05f // Give immediate encouraging progress as soon as user starts their first lesson
-    } else if (inProgressCount > 0) {
-        (inProgressCount * 0.04f).coerceAtMost(0.08f)
-    } else {
-        0f
+    val stepCounts = remember {
+        mapOf(
+            "html_1" to 3, "html_2" to 3, "html_3" to 2, "html_git_1" to 3,
+            "css_2" to 2, "css_3" to 2, "css_4" to 2, "css_git_1" to 3,
+            "js_3" to 2, "js_4" to 2, "js_5" to 2, "js_git_1" to 3,
+            "python_4" to 2, "python_5" to 2, "python_6" to 2, "python_git_1" to 3,
+            "mobile_1" to 3, "mobile_2" to 3, "mobile_3" to 2, "mobile_git_1" to 3,
+            "ai_1" to 2, "ai_2" to 2, "ai_3" to 2, "ai_git_1" to 3,
+            "design_1" to 2, "design_2" to 2, "design_3" to 2, "design_git_1" to 3
+        )
     }
 
-    val weeklyProgressFraction = ((completedLessonsCount.toFloat() / weeklyTarget.toFloat()) + partialProgress).coerceIn(0f, 1f)
-    val weeklyProgressPercent = (weeklyProgressFraction * 100).toInt()
-    val lessonsToGo = (weeklyTarget - completedLessonsCount).coerceAtLeast(0)
+    // Dynamic Course Progress Calculation:
+    // Starts at 0% when no lessons are completed or started, and scales smoothly across all curriculum lessons up to 100%.
+    val totalCurriculumLessons = allLessons.size.coerceAtLeast(1)
+    val completedLessonsCount = progressList.count { it.isCompleted }
+    val partialLessonUnits = progressList
+        .filter { !it.isCompleted && (it.currentStepIndex > 0 || it.quizCompleted) }
+        .sumOf { p ->
+            val totalSteps = (stepCounts[p.lessonId] ?: 2) + 1
+            if (p.quizCompleted) 0.85 else (p.currentStepIndex.toDouble() / totalSteps.toDouble()).coerceIn(0.15, 0.75)
+        }.toFloat()
+
+    val weeklyProgressFraction = ((completedLessonsCount.toFloat() + partialLessonUnits) / totalCurriculumLessons.toFloat()).coerceIn(0f, 1f)
+    val weeklyProgressPercent = kotlin.math.round(weeklyProgressFraction * 100f).toInt().coerceIn(0, 100)
+    val lessonsToGo = (totalCurriculumLessons - completedLessonsCount).coerceAtLeast(0)
 
     LazyColumn(
         modifier = Modifier
@@ -1488,9 +1497,13 @@ fun KodeMamasHomeView(
                         Spacer(modifier = Modifier.width(8.dp))
 
                         val nextProgress = progressList.firstOrNull { it.lessonId == nextLessonId }
+                        val nextTotalUnits = (stepCounts[nextLessonId] ?: 3) + 1
                         val nextPercent = when {
                             nextProgress?.isCompleted == true -> 100
-                            nextProgress != null && nextProgress.currentStepIndex > 0 -> ((nextProgress.currentStepIndex.toFloat() / 3f) * 100).toInt().coerceIn(10, 90)
+                            nextProgress?.quizCompleted == true -> 90
+                            nextProgress != null && nextProgress.currentStepIndex > 0 ->
+                                ((nextProgress.currentStepIndex.toFloat() / nextTotalUnits.toFloat()) * 100f)
+                                    .toInt().coerceIn(15, 85)
                             else -> 0
                         }
 
@@ -1620,7 +1633,7 @@ fun KodeMamasHomeView(
             }
         }
 
-        // 4b. Mama Ruth Multilingual AI Assistant Hero Banner (Connected to Gemini & Google Search Grounding)
+        // 4b. KodeMamas Multilingual AI Assistant Hero Banner (Connected to Gemini & Google Search Grounding)
         item {
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -1962,7 +1975,16 @@ fun KodeMamasCourseDetailView(
                     )
                 }
                 IconButton(onClick = {
-                    Toast.makeText(context, "Course link copied to clipboard!", Toast.LENGTH_SHORT).show()
+                    val lastCompleted = allLessons.lastOrNull { it.id in completedIds }
+                    if (lastCompleted != null) {
+                        viewModel.openMilestoneForLesson(lastCompleted)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            "Complete any lesson to generate your 9:16 milestone card!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }) {
                     Icon(
                         imageVector = Icons.Outlined.Share,
@@ -2040,7 +2062,50 @@ fun KodeMamasCourseDetailView(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Chips row: 12 Lessons | Beginner | ⭐ 4.8 (320)
+                    // Overall Course Progress Indicator
+                    val totalCourseLessons = allLessons.size.coerceAtLeast(1)
+                    val completedCourseCount = completedIds.size
+                    val courseFraction = (completedCourseCount.toFloat() / totalCourseLessons.toFloat()).coerceIn(0f, 1f)
+                    val coursePercent = kotlin.math.round(courseFraction * 100f).toInt().coerceIn(0, 100)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = com.example.ui.theme.Localization.translate("curriculum_progress", langCode),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF4B5563)
+                            )
+                            Text(
+                                text = "${coursePercent}% ($completedCourseCount/$totalCourseLessons)",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF6D28D9)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = { courseFraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(7.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = Color(0xFF6D28D9),
+                            trackColor = Color(0xFFE5E7EB)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Chips row: 28 Lessons | Beginner | ⭐ 4.8 (320)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -2162,6 +2227,28 @@ fun KodeMamasCourseDetailView(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
+                            val featuredLesson = remember(allLessons, completedIds, progressList) {
+                                val inProgressIds = progressList.filter { !it.isCompleted && it.currentStepIndex > 0 }.map { it.lessonId }.toSet()
+                                allLessons.firstOrNull { it.id in inProgressIds }
+                                    ?: allLessons.firstOrNull { it.isUnlocked && it.id !in completedIds }
+                                    ?: allLessons.firstOrNull()
+                            }
+                            val featuredLessonId = featuredLesson?.id ?: "html_1"
+                            val featuredProgress = progressList.firstOrNull { it.lessonId == featuredLessonId }
+                            val featuredStepsPlusQuiz = when (featuredLessonId) {
+                                "html_1", "html_2", "mobile_1", "mobile_2",
+                                "html_git_1", "css_git_1", "js_git_1", "python_git_1",
+                                "mobile_git_1", "ai_git_1", "design_git_1" -> 4
+                                else -> 3
+                            }
+                            val featuredPercent = when {
+                                featuredProgress?.isCompleted == true -> 100
+                                featuredProgress?.quizCompleted == true -> 90
+                                featuredProgress != null && featuredProgress.currentStepIndex > 0 ->
+                                    ((featuredProgress.currentStepIndex.toFloat() / featuredStepsPlusQuiz.toFloat()) * 100f)
+                                        .toInt().coerceIn(15, 85)
+                                else -> 0
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = com.example.ui.theme.Localization.translate("start_learning_btn", langCode),
@@ -2172,20 +2259,14 @@ fun KodeMamasCourseDetailView(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "${com.example.ui.theme.Localization.translate("step", langCode)} 1: " + com.example.ui.theme.Localization.getLessonTitle("css_2", langCode),
+                                    text = com.example.ui.theme.Localization.getLessonTitle(featuredLessonId, langCode),
                                     color = Color.White,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
-                                val html1Progress = progressList.firstOrNull { it.lessonId == "html_1" }
-                                val html1Percent = when {
-                                    html1Progress?.isCompleted == true -> 100
-                                    html1Progress != null && html1Progress.currentStepIndex > 0 -> ((html1Progress.currentStepIndex.toFloat() / 3f) * 100).toInt().coerceIn(10, 90)
-                                    else -> 0
-                                }
                                 Text(
-                                    text = "${html1Percent}% " + com.example.ui.theme.Localization.translate("complete_suffix", langCode),
+                                    text = "${featuredPercent}% " + com.example.ui.theme.Localization.translate("complete_suffix", langCode),
                                     color = Color.White.copy(alpha = 0.85f),
                                     fontSize = 12.sp
                                 )
@@ -2253,78 +2334,233 @@ fun KodeMamasCourseDetailView(
                 }
             }
 
-            // Curriculum Lesson List
+            // Tab Content: About | Curriculum | Reviews
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val curriculumList = if (allLessons.isNotEmpty()) allLessons else listOf(
-                        com.example.data.Lesson("html_1", "Intro to HTML (Web Layout)", "Mam's Spaza Shop Storefront", "HTML", "Beginner", 10, isUnlocked = true, isDownloaded = true, orderIndex = 1)
-                    )
+                val curriculumList = if (allLessons.isNotEmpty()) allLessons else listOf(
+                    com.example.data.Lesson("html_1", "Intro to HTML (Web Layout)", "Mam's Spaza Shop Storefront", "HTML", "Beginner", 10, isUnlocked = true, isDownloaded = true, orderIndex = 1)
+                )
 
-                    curriculumList.forEach { lesson ->
-                        val isCompleted = lesson.id in completedIds
-                        val localizedTitle = com.example.ui.theme.Localization.getLessonTitle(lesson.id, langCode)
-                        val localizedSubtitle = com.example.ui.theme.Localization.getLessonSubtitle(lesson.id, langCode)
+                when (selectedCourseTab) {
+                    "About" -> {
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = Color.White,
                             border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { viewModel.startLesson(lesson) }
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(24.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (isCompleted) Color(0xFFDCFCE7) else Color(0xFFF3F4F6)
-                                            ),
-                                        contentAlignment = Alignment.Center
+                                Text(
+                                    text = com.example.ui.theme.Localization.translate("course_overview", langCode),
+                                    color = Color(0xFF111827),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = com.example.ui.theme.Localization.translate("web_dev_subtitle", langCode),
+                                    color = Color(0xFF4B5563),
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp
+                                )
+                                Text(
+                                    text = com.example.ui.theme.Localization.translate("what_you_will_learn", langCode),
+                                    color = Color(0xFF111827),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                listOf(
+                                    "what_you_will_learn_1",
+                                    "what_you_will_learn_2",
+                                    "what_you_will_learn_3",
+                                    "what_you_will_learn_4",
+                                    "what_you_will_learn_5"
+                                ).forEach { key ->
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.Top
                                     ) {
-                                        if (isCompleted) {
-                                            Text("✓", color = Color(0xFF16A34A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                        } else {
-                                            Text("•", color = Color(0xFF9CA3AF), fontSize = 14.sp)
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("✓", color = Color(0xFF6D28D9), fontWeight = FontWeight.Bold)
                                         Text(
-                                            text = localizedTitle,
-                                            color = Color(0xFF1F2937),
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = "${lesson.category} • $localizedSubtitle",
-                                            color = Color(0xFF6B7280),
-                                            fontSize = 11.sp
+                                            text = com.example.ui.theme.Localization.translate(key, langCode),
+                                            color = Color(0xFF374151),
+                                            fontSize = 13.sp,
+                                            modifier = Modifier.weight(1f)
                                         )
                                     }
                                 }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Button(
+                                    onClick = { viewModel.startLesson(curriculumList.first()) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6D28D9)),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                ) {
+                                    Text(
+                                        text = com.example.ui.theme.Localization.translate("start_learning_btn", langCode),
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                        }
+                    }
 
-                                Spacer(modifier = Modifier.width(8.dp))
-
+                    "Reviews" -> {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = Color.White,
+                            border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
                                 Text(
-                                    text = if (isCompleted) com.example.ui.theme.Localization.translate("lesson_completed", langCode) else "${lesson.durationMinutes}m",
-                                    color = if (isCompleted) Color(0xFF16A34A) else Color(0xFF6B7280),
-                                    fontSize = 11.sp,
-                                    lineHeight = 14.sp,
-                                    textAlign = TextAlign.End,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.widthIn(max = 104.dp)
+                                    text = com.example.ui.theme.Localization.translate("testimonials", langCode),
+                                    color = Color(0xFF111827),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
+                                Text(
+                                    text = com.example.ui.theme.Localization.translate("course_overview_headline", langCode),
+                                    color = Color(0xFF6D28D9),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color(0xFFF9FAFB),
+                                    border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(14.dp)) {
+                                        Text(
+                                            text = "Community Learner • Soweto",
+                                            color = Color(0xFF111827),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = com.example.ui.theme.Localization.translate("onboarding_footer", langCode),
+                                            color = Color(0xFF4B5563),
+                                            fontSize = 13.sp
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color(0xFFF9FAFB),
+                                    border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(14.dp)) {
+                                        Text(
+                                            text = "Nokwazi X. • Bloemfontein",
+                                            color = Color(0xFF111827),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = com.example.ui.theme.Localization.translate("brand_tagline", langCode),
+                                            color = Color(0xFF4B5563),
+                                            fontSize = 13.sp
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    else -> {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            curriculumList.forEach { lesson ->
+                                val isCompleted = lesson.id in completedIds
+                                val localizedTitle = com.example.ui.theme.Localization.getLessonTitle(lesson.id, langCode)
+                                val localizedSubtitle = com.example.ui.theme.Localization.getLessonSubtitle(lesson.id, langCode)
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color.White,
+                                    border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { viewModel.startLesson(lesson) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(24.dp)
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        if (isCompleted) Color(0xFFDCFCE7) else Color(0xFFF3F4F6)
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (isCompleted) {
+                                                    Text("✓", color = Color(0xFF16A34A), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                } else {
+                                                    Text("•", color = Color(0xFF9CA3AF), fontSize = 14.sp)
+                                                }
+                                            }
+                                            Spacer(modifier = Modifier.width(12.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = localizedTitle,
+                                                    color = Color(0xFF1F2937),
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                                Text(
+                                                    text = "${com.example.ui.theme.Localization.getCategoryName(lesson.category, langCode)} • $localizedSubtitle",
+                                                    color = Color(0xFF6B7280),
+                                                    fontSize = 11.sp
+                                                )
+                                            }
+                                        }
+
+                                        Spacer(modifier = Modifier.width(8.dp))
+
+                                        Text(
+                                            text = if (isCompleted) com.example.ui.theme.Localization.translate("lesson_completed", langCode) else com.example.ui.theme.Localization.formatMinutes(lesson.durationMinutes, langCode),
+                                            color = if (isCompleted) Color(0xFF16A34A) else Color(0xFF6B7280),
+                                            fontSize = 11.sp,
+                                            lineHeight = 14.sp,
+                                            textAlign = TextAlign.End,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.widthIn(max = 104.dp)
+                                        )
+
+                                        if (isCompleted) {
+                                            IconButton(
+                                                onClick = { viewModel.openMilestoneForLesson(lesson) },
+                                                modifier = Modifier.testTag("course_share_milestone_${lesson.id}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Share,
+                                                    contentDescription = com.example.ui.theme.Localization.translate("share", langCode),
+                                                    tint = Color(0xFF7C22CE),
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -2674,55 +2910,64 @@ fun KodeMamasMentorshipProgramView(
                 }
 
                 item {
-                    val s1Done = completedCount >= 4
-                    val s1Status = when {
-                        s1Done -> "✅ 100%"
-                        completedCount in 1..3 -> "$completedCount / 4"
+                    val stage1Total = 12
+                    val stage1DoneCount = completedCount.coerceAtMost(stage1Total)
+                    val stage1Done = completedCount >= stage1Total
+                    val stage1Pct = ((stage1DoneCount.toFloat() / stage1Total.toFloat()) * 100f).toInt().coerceIn(0, 100)
+                    val stage1Status = when {
+                        stage1Done -> "✅ 100%"
+                        stage1DoneCount > 0 -> "$stage1DoneCount / $stage1Total ($stage1Pct%)"
                         else -> "0%"
                     }
                     RoadmapStageCard(
                         stageNumber = "STAGE 1",
-                        title = "Frontend Foundations & Web Storefronts",
-                        description = "Master HTML5 tags, CSS layouts, and build your first interactive local business site.",
-                        statusText = s1Status,
-                        progress = (completedCount.toFloat() / 4f).coerceIn(0f, 1f),
-                        isCompleted = s1Done,
+                        title = "Frontend Foundations & GitHub Pages",
+                        description = "Master HTML5, CSS, JavaScript, and publish your first interactive local business repo on GitHub.",
+                        statusText = stage1Status,
+                        progress = (stage1DoneCount.toFloat() / stage1Total.toFloat()).coerceIn(0f, 1f),
+                        isCompleted = stage1Done,
                         color = Color(0xFF2DD4BF)
                     )
                 }
 
                 item {
-                    val s2Done = completedCount >= 7
-                    val s2Status = when {
-                        s2Done -> "✅ 100%"
-                        completedCount in 4..6 -> "${completedCount - 4} / 3"
-                        else -> "🔒"
+                    val stage2Total = 8
+                    val stage2DoneCount = (completedCount - 12).coerceIn(0, stage2Total)
+                    val stage2Done = completedCount >= 20
+                    val stage2Pct = ((stage2DoneCount.toFloat() / stage2Total.toFloat()) * 100f).toInt().coerceIn(0, 100)
+                    val stage2Status = when {
+                        stage2Done -> "✅ 100%"
+                        completedCount >= 12 -> "$stage2DoneCount / $stage2Total ($stage2Pct%)"
+                        else -> "🔒 0%"
                     }
                     RoadmapStageCard(
                         stageNumber = "STAGE 2",
-                        title = "JavaScript Interactivity & Data Logic",
-                        description = "Write calculations, cart mechanisms, and Python data scripts for household cashflow.",
-                        statusText = s2Status,
-                        progress = if (completedCount < 4) 0f else ((completedCount - 4).toFloat() / 3f).coerceIn(0f, 1f),
-                        isCompleted = s2Done,
+                        title = "Python Logic, Mobile Apps & Git Repos",
+                        description = "Build Python automation, Jetpack Compose mobile screens, and clean GitHub repositories.",
+                        statusText = stage2Status,
+                        progress = (stage2DoneCount.toFloat() / stage2Total.toFloat()).coerceIn(0f, 1f),
+                        isCompleted = stage2Done,
                         color = Color(0xFFFA4D89)
                     )
                 }
 
                 item {
-                    val s3Done = completedCount >= 10
-                    val s3Status = when {
-                        s3Done -> "✅ 100%"
-                        completedCount in 7..9 -> "${completedCount - 7} / 3"
-                        else -> "🔒"
+                    val stage3Total = 8
+                    val stage3DoneCount = (completedCount - 20).coerceIn(0, stage3Total)
+                    val stage3Done = completedCount >= 28
+                    val stage3Pct = ((stage3DoneCount.toFloat() / stage3Total.toFloat()) * 100f).toInt().coerceIn(0, 100)
+                    val stage3Status = when {
+                        stage3Done -> "✅ 100%"
+                        completedCount >= 20 -> "$stage3DoneCount / $stage3Total ($stage3Pct%)"
+                        else -> "🔒 0%"
                     }
                     RoadmapStageCard(
                         stageNumber = "STAGE 3",
-                        title = "Freelance & Flexible Tech Employment",
-                        description = "Build a capstone portfolio and freelance with local businesses and remote teams.",
-                        statusText = s3Status,
-                        progress = if (completedCount < 7) 0f else ((completedCount - 7).toFloat() / 3f).coerceIn(0f, 1f),
-                        isCompleted = s3Done,
+                        title = "Data, AI, Design & GitHub Portfolios",
+                        description = "Protect API keys safely, collaborate with Pull Requests, and launch your developer portfolio.",
+                        statusText = stage3Status,
+                        progress = (stage3DoneCount.toFloat() / stage3Total.toFloat()).coerceIn(0f, 1f),
+                        isCompleted = stage3Done,
                         color = Color(0xFFFBBF24)
                     )
                 }
@@ -2744,13 +2989,13 @@ fun KodeMamasMentorshipProgramView(
                 val mentors = listOf(
                     Triple(
                         "m_1",
-                        "Nomsa Khumalo • Senior Frontend Engineer",
-                        "Wednesdays @ 20:00 (Post-bedtime slot)"
+                        "Nokwazi Nobuhle Xaba • Founder & Lead Tech Mentor",
+                        "Wednesdays @ 20:00 (Evening Q&A & GitHub Reviews)"
                     ),
                     Triple(
                         "m_2",
-                        "Amina Diallo • Mobile & Offline Tech Lead",
-                        "Saturdays @ 10:00 AM (Family morning)"
+                        "KodeMamas Peer Study Circle • Community Mentors",
+                        "Saturdays @ 10:00 AM (Weekend Code & Portfolio Lab)"
                     )
                 )
                 items(mentors) { (id, header, slot) ->

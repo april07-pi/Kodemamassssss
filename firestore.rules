@@ -42,7 +42,7 @@ service cloud.firestore {
              (!('streak' in data) || data.streak is int || data.streak is number) &&
              (!('badge' in data) || (data.badge is string && data.badge.size() <= 100)) &&
              (!('isVerified' in data) || data.isVerified is bool) &&
-             (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid)) &&
+             (data.userId is string && data.userId == request.auth.uid) &&
              (!('createdAt' in data) || (data.createdAt is timestamp && data.createdAt <= request.time));
     }
 
@@ -68,12 +68,14 @@ service cloud.firestore {
              (!('createdAt' in data) || (data.createdAt is timestamp && data.createdAt <= request.time));
     }
 
-    // Rules for public community members/people
+    // Rules for community members/people (authenticated access, owner-only mutations)
     match /people/{personId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow create: if isSignedIn() && isValidId(personId) && isValidPerson(incoming());
       allow update: if isSignedIn() && isValidPerson(incoming()) &&
-                       (!('userId' in existing()) || existing().userId == request.auth.uid);
+                       ('userId' in existing()) &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId;
       allow delete: if isSignedIn() && ('userId' in existing()) && existing().userId == request.auth.uid;
     }
 
@@ -84,11 +86,14 @@ service cloud.firestore {
       allow delete: if isOwner(userId);
     }
 
-    // Rules for community discussions
+    // Rules for community discussions (authenticated access, owner-only mutations)
     match /discussions/{postId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow create: if isSignedIn() && isValidId(postId) && isValidDiscussionPost(incoming());
-      allow update: if isSignedIn() && (existing().userId == request.auth.uid) && isValidDiscussionPost(incoming());
+      allow update: if isSignedIn() &&
+                       existing().userId == request.auth.uid &&
+                       incoming().userId == existing().userId &&
+                       isValidDiscussionPost(incoming());
       allow delete: if isSignedIn() && existing().userId == request.auth.uid;
     }
   }

@@ -6,8 +6,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "user_profiles")
 data class UserProfile(
     @PrimaryKey val id: Int = 1,
-    val name: String = "Mama Lerato",
-    val email: String = "lerato@kodemamas.org",
+    val name: String = "Nokwazi Nobuhle Xaba",
+    val email: String = "xabanokwazi008@gmail.com",
     val role: String = "Mama",
     val xp: Int = 0,
     val streak: Int = 0,

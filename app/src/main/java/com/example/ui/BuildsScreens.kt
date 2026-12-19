@@ -1,8 +1,5 @@
 package com.example.ui
 
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -66,9 +63,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.example.data.BuildProject
 import com.example.ui.theme.CodeBg
 import com.example.ui.theme.CodeFunction
@@ -93,10 +90,10 @@ fun BuildsScreens(
     val savedBuilds = remember(projects) { projects.filter { !it.isTemplate } }
 
     val defaultTemplateCode = remember {
-        "<!DOCTYPE html>\n<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Mama Lerato Spaza</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FFFBF5; margin: 0; padding: 16px; color: #333; }\n    .header { background: #00796B; color: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }\n    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }\n    .card { background: white; border-radius: 12px; padding: 16px; border: 1px solid #E2E8F0; text-align: center; }\n    .price { font-size: 20px; font-weight: bold; color: #E65100; margin: 8px 0; }\n    button { background: #FF6F61; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }\n    .cart-box { background: white; border-radius: 12px; padding: 16px; margin-top: 24px; border: 2px dashed #00796B; }\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <h1 style=\"margin:0;\">🥖 Mama Lerato's Spaza</h1>\n    <p style=\"margin:4px 0 0;\">Fresh Bakes & Daily Essentials</p>\n  </div>\n  <div class=\"grid\">\n    <div class=\"card\">\n      <h3>Golden Scone</h3>\n      <div class=\"price\">R 12.00</div>\n      <button onclick=\"addToCart('Scone', 12)\">Add to Order</button>\n    </div>\n    <div class=\"card\">\n      <h3>Artisan Chai Tea</h3>\n      <div class=\"price\">R 18.00</div>\n      <button onclick=\"addToCart('Chai Tea', 18)\">Add to Order</button>\n    </div>\n    <div class=\"card\">\n      <h3>Farm Fresh Eggs (6)</h3>\n      <div class=\"price\">R 22.00</div>\n      <button onclick=\"addToCart('Eggs 6pk', 22)\">Add to Order</button>\n    </div>\n  </div>\n  <div class=\"cart-box\">\n    <h3>🛒 Your Order</h3>\n    <p id=\"cart-items\">No items yet.</p>\n    <h2 id=\"cart-total\">Total: R 0.00</h2>\n  </div>\n  <script>\n    let total = 0;\n    let items = [];\n    function addToCart(name, price) {\n      items.push(name);\n      total += price;\n      document.getElementById('cart-items').innerText = items.join(', ');\n      document.getElementById('cart-total').innerText = 'Total: R ' + total.toFixed(2);\n    }\n  </script>\n</body>\n</html>"
+        "<!DOCTYPE html>\n<html>\n<head>\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>KodeMamas Spaza Shop</title>\n  <style>\n    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FFFBF5; margin: 0; padding: 16px; color: #333; }\n    .header { background: #00796B; color: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }\n    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }\n    .card { background: white; border-radius: 12px; padding: 16px; border: 1px solid #E2E8F0; text-align: center; }\n    .price { font-size: 20px; font-weight: bold; color: #E65100; margin: 8px 0; }\n    button { background: #FF6F61; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }\n    .cart-box { background: white; border-radius: 12px; padding: 16px; margin-top: 24px; border: 2px dashed #00796B; }\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <h1 style=\"margin:0;\">🥖 KodeMamas Spaza Shop</h1>\n    <p style=\"margin:4px 0 0;\">Fresh Bakes & Daily Essentials</p>\n  </div>\n  <div class=\"grid\">\n    <div class=\"card\">\n      <h3>Golden Scone</h3>\n      <div class=\"price\">R 12.00</div>\n      <button onclick=\"addToCart('Scone', 12)\">Add to Order</button>\n    </div>\n    <div class=\"card\">\n      <h3>Artisan Chai Tea</h3>\n      <div class=\"price\">R 18.00</div>\n      <button onclick=\"addToCart('Chai Tea', 18)\">Add to Order</button>\n    </div>\n    <div class=\"card\">\n      <h3>Farm Fresh Eggs (6)</h3>\n      <div class=\"price\">R 22.00</div>\n      <button onclick=\"addToCart('Eggs 6pk', 22)\">Add to Order</button>\n    </div>\n  </div>\n  <div class=\"cart-box\">\n    <h3>🛒 Your Order</h3>\n    <p id=\"cart-items\">No items yet.</p>\n    <h2 id=\"cart-total\">Total: R 0.00</h2>\n  </div>\n  <script>\n    let total = 0;\n    let items = [];\n    function addToCart(name, price) {\n      items.push(name);\n      total += price;\n      document.getElementById('cart-items').innerText = items.join(', ');\n      document.getElementById('cart-total').innerText = 'Total: R ' + total.toFixed(2);\n    }\n  </script>\n</body>\n</html>"
     }
 
-    var activeProjectTitle by remember { mutableStateOf("Mama's Spaza Shop Storefront") }
+    var activeProjectTitle by remember { mutableStateOf("KodeMamas Spaza Shop Storefront") }
     var activeTemplateResetCode by remember { mutableStateOf(defaultTemplateCode) }
     var activeCode by remember { mutableStateOf(defaultTemplateCode) }
 
@@ -440,6 +437,8 @@ fun BuildDesktopSimulator(
     url: String,
     onReload: () -> Unit
 ) {
+    var reloadTrigger by remember { mutableIntStateOf(0) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -462,7 +461,7 @@ fun BuildDesktopSimulator(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Traffic light buttons
@@ -472,7 +471,7 @@ fun BuildDesktopSimulator(
                             Box(modifier = Modifier.size(11.dp).clip(CircleShape).background(Color(0xFF27C93F)))
                         }
 
-                        Spacer(modifier = Modifier.width(16.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
 
                         // URL Bar
                         Surface(
@@ -497,44 +496,39 @@ fun BuildDesktopSimulator(
                                     fontSize = 12.sp,
                                     color = Color(0xFF475569),
                                     fontFamily = FontFamily.Monospace,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
 
                         IconButton(
-                            onClick = onReload,
-                            modifier = Modifier.size(28.dp)
+                            onClick = {
+                                reloadTrigger += 1
+                                onReload()
+                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("reload_build_browser_button")
                         ) {
-                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reload", modifier = Modifier.size(16.dp))
+                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Reload", modifier = Modifier.size(18.dp))
                         }
                     }
                 }
 
                 Divider(color = Color(0xFFE2E8F0))
 
-                // WebView Container
-                Box(modifier = Modifier.fillMaxSize().weight(1f)) {
-                    AndroidView(
-                        factory = { context ->
-                            WebView(context).apply {
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.loadWithOverviewMode = true
-                                settings.useWideViewPort = true
-                                webViewClient = WebViewClient()
-                                webChromeClient = WebChromeClient()
-                                loadDataWithBaseURL("https://kodemamas.local/", code, "text/html", "UTF-8", null)
-                            }
-                        },
-                        update = { webView ->
-                            webView.loadDataWithBaseURL("https://kodemamas.local/", code, "text/html", "UTF-8", null)
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
+                // WebView Container (Lifecycle-safe & crash-guarded)
+                SafeOfflineWebView(
+                    rawCode = code,
+                    reloadTrigger = reloadTrigger,
+                    onRequestReload = onReload,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f)
+                )
             }
         }
     }

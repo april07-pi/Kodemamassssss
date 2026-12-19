@@ -51,9 +51,11 @@ fun KodeMamasRestoredHomeView(
         progressList.filter { it.isCompleted }.map { it.lessonId }.toSet()
     }
     val completedCount = completedLessonIds.size
-    val totalLessonsCount = lessons.size.coerceAtLeast(10)
-    val progressRatio = (completedCount.toFloat() / totalLessonsCount.toFloat()).coerceIn(0f, 1f)
-    val progressPercent = (progressRatio * 100).toInt()
+    val totalLessonsCount = lessons.size.coerceAtLeast(1)
+    val inProgressBonus = progressList
+        .count { !it.isCompleted && (it.currentStepIndex > 0 || it.quizCompleted) } * 0.5f
+    val progressRatio = ((completedCount.toFloat() + inProgressBonus) / totalLessonsCount.toFloat()).coerceIn(0f, 1f)
+    val progressPercent = kotlin.math.round(progressRatio * 100f).toInt().coerceIn(0, 100)
 
     val firstLesson = lessons.firstOrNull()
 
@@ -66,7 +68,7 @@ fun KodeMamasRestoredHomeView(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
     ) {
-        // 1. Top Header: "Molweni, Mama Lerato! 👋" & Subtitle & Graduation Cap Icon
+        // 1. Top Header: Greeting & Graduation Cap Icon
         item {
             Row(
                 modifier = Modifier
@@ -77,7 +79,7 @@ fun KodeMamasRestoredHomeView(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Molweni, ${userProfile?.name?.ifBlank { "Mama Lerato" } ?: "Mama Lerato"}! 👋",
+                        text = "Molweni, ${userProfile?.name?.ifBlank { "Nokwazi Nobuhle Xaba" } ?: "Nokwazi Nobuhle Xaba"}! 👋",
                         color = Color.White,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold

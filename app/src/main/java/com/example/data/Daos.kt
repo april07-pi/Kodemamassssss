@@ -63,6 +63,12 @@ interface LessonStepDao {
     @Query("SELECT * FROM lesson_steps WHERE lessonId = :lessonId ORDER BY stepNumber ASC")
     fun getStepsForLesson(lessonId: String): Flow<List<LessonStep>>
 
+    @Query("SELECT * FROM lesson_steps WHERE id = :stepId LIMIT 1")
+    suspend fun getStepById(stepId: String): LessonStep?
+
+    @Query("SELECT COUNT(*) FROM lesson_steps")
+    suspend fun getStepCount(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSteps(steps: List<LessonStep>)
 }
@@ -71,6 +77,9 @@ interface LessonStepDao {
 interface QuizDao {
     @Query("SELECT * FROM quiz_questions WHERE lessonId = :lessonId")
     fun getQuizForLesson(lessonId: String): Flow<List<QuizQuestion>>
+
+    @Query("SELECT COUNT(*) FROM quiz_questions")
+    suspend fun getQuizCount(): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertQuizQuestions(questions: List<QuizQuestion>)

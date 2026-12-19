@@ -111,6 +111,7 @@ fun MainAppScreen(viewModel: MainViewModel) {
     val showOnboarding by viewModel.showOnboarding.collectAsState()
     val showCourseDetail by viewModel.showCourseDetail.collectAsState()
     val allLessonsList by viewModel.allLessons.collectAsState()
+    val activeMilestone by viewModel.activeMilestone.collectAsState()
 
     // Dialogs
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -143,10 +144,7 @@ fun MainAppScreen(viewModel: MainViewModel) {
             onBackClick = { viewModel.closeCourseDetail() },
             onStartLesson = {
                 viewModel.closeCourseDetail()
-                val lesson = allLessonsList.firstOrNull()
-                if (lesson != null) {
-                    viewModel.startLesson(lesson)
-                }
+                viewModel.openNextRecommendedLesson()
             }
         )
     } else {
@@ -360,6 +358,14 @@ fun MainAppScreen(viewModel: MainViewModel) {
         SubscriptionPlansDialog(
             viewModel = viewModel,
             onDismiss = { showSubscriptionDialog = false }
+        )
+    }
+
+    activeMilestone?.let { milestone ->
+        MilestoneCardDialog(
+            milestone = milestone,
+            learnerName = userProfile?.name ?: "Nokwazi Nobuhle Xaba",
+            onDismiss = { viewModel.dismissMilestone() }
         )
     }
 
@@ -2042,81 +2048,4 @@ fun MentorshipTab(viewModel: MainViewModel, langCode: String) {
     MentorshipCareerHub(viewModel = viewModel, langCode = langCode)
 }
 
-// ---------------------- COMPONENT: DIALOG DYNAMIC SELECTOR ----------------------
-@Composable
-fun LanguagePickerDialog(
-    currentLangCode: String,
-    onDismiss: () -> Unit,
-    onLangSelected: (String) -> Unit
-) {
-    Dialog(onDismissRequest = onDismiss) {
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color.White)
-                .border(2.dp, ThemeIndigo, RoundedCornerShape(28.dp))
-                .padding(20.dp)
-        ) {
-            Column {
-                Text(
-                    text = "Khetha ulimi lwakho 🇿🇦",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 18.sp,
-                    color = ThemeIndigo
-                )
-                Text(
-                    text = "Select your home language for lesson guides & customized localized subtitles.",
-                    fontSize = 11.sp,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-
-                Box(modifier = Modifier.heightIn(max = 300.dp)) {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(Localization.languages) { lang ->
-                            val isSelected = lang.code == currentLangCode
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isSelected) ThemeIndigo.copy(alpha = 0.08f) else Color.Transparent)
-                                    .clickable { onLangSelected(lang.code) }
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = lang.localName,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) ThemeIndigo else Color.Black,
-                                    fontSize = 14.sp,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(end = 8.dp)
-                                )
-                                Text(
-                                    text = lang.displayName,
-                                    color = Color.Gray,
-                                    fontSize = 12.sp,
-                                    textAlign = TextAlign.End,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(text = "Cancel", color = Color.Gray, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
-    }
-}
+// Note: LanguagePickerDialog has been moved to com.example.ui.LanguagePickerDialog.kt
