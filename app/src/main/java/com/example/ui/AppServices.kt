@@ -80,9 +80,11 @@ object GeminiService {
         isOnline: Boolean,
         languageCode: String
     ): String {
-        if (!isOnline) {
-            return "Sanibonani! You are currently operating in Offline-First mode. You can practice all 28 interactive lessons and code studio exercises without data. When you reconnect, real-time Gemini AI assistance and mentor sync will resume."
-        }
-        return "Sanibonani! I am your KodeMamas AI tech guide. I can assist you with web programming (HTML, CSS, JavaScript), mobile development, and data automation. What would you like to build or solve today?"
+        val targetLang = languageCode.ifBlank { activeLanguageCode }
+        return MultilingualAiEngine.generateResponse(
+            query = prompt,
+            requestedLang = targetLang,
+            isOnline = isOnline
+        )
     }
 }

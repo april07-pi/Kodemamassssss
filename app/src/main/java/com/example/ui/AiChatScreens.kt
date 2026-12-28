@@ -104,18 +104,11 @@ fun AiChatScreens(
     var speakingMessageIndex by remember { mutableStateOf<Int?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
 
-    val tts = remember(context) {
+    val tts = remember(context, langCode) {
         var engine: TextToSpeech? = null
         engine = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val locale = when (langCode) {
-                    "zu" -> Locale("zu", "ZA")
-                    "xh" -> Locale("xh", "ZA")
-                    "af" -> Locale("af", "ZA")
-                    "st" -> Locale("st", "ZA")
-                    "tn" -> Locale("tn", "ZA")
-                    else -> Locale("en", "ZA")
-                }
+                val locale = MultilingualAiEngine.toJavaLocale(langCode)
                 val res = engine?.setLanguage(locale)
                 if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
                     engine?.setLanguage(Locale.ENGLISH)
@@ -126,7 +119,7 @@ fun AiChatScreens(
         engine
     }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(tts) {
         onDispose {
             tts.stop()
             tts.shutdown()
@@ -350,14 +343,7 @@ fun AiChatScreens(
 
                 IconButton(
                     onClick = {
-                        val speechLang = when (langCode) {
-                            "zu" -> "zu-ZA"
-                            "xh" -> "xh-ZA"
-                            "af" -> "af-ZA"
-                            "st" -> "st-ZA"
-                            "tn" -> "tn-ZA"
-                            else -> "en-ZA"
-                        }
+                        val speechLang = MultilingualAiEngine.getSpeechTag(langCode)
                         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                             putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechLang)
@@ -415,32 +401,9 @@ fun AiChatScreens(
 }
 
 private fun generateLocalAnswer(query: String, langCode: String = "en"): String {
-    val greetingPrefix = when (langCode) {
-        "zu" -> "Yebo Mama! "
-        "xh" -> "Ewe Mama! "
-        "af" -> "Goeie vraag, Mama! "
-        "nso", "tn", "st" -> "Dumela Mme! "
-        "ts" -> "Avuxeni Manana! "
-        "ss" -> "Yebo Make! "
-        "ve" -> "Aa Vho-Mama! "
-        "nr" -> "Lotjhani Mama! "
-        "sasl" -> "[🤝 SIGN STEP GUIDE] "
-        else -> ""
-    }
-    val q = query.lowercase()
-    val body = when {
-        q.contains("html") || q.contains("<h1") ->
-            "HTML (HyperText Markup Language) is the backbone of every website! Use <h1> for main headlines, <p> for paragraphs, and <button> for clickable actions. Try inserting <h1> in your Code Studio tab and tapping Run!"
-        q.contains("css") || q.contains("color") || q.contains("style") || q.contains("mebala") || q.contains("imibala") || q.contains("mivalo") || q.contains("mivhala") ->
-            "CSS styles your HTML elements. Try setting 'background: #00796B;', 'color: white;', and 'border-radius: 12px;' to give your Spaza shop cards a warm, modern look."
-        q.contains("button") || q.contains("click") || q.contains("javascript") || q.contains("js") || q.contains("konopo") || q.contains("xibathini") || q.contains("butheni") || q.contains("knoppies") ->
-            "In JavaScript, attach actions to buttons with 'onclick=\"myFunction()\"'. Inside the function, update text dynamically with 'document.getElementById(\"total\").innerText = \"R50\";'!"
-        q.contains("python") || q.contains("izibalo") || q.contains("dipalo") || q.contains("tibalo") || q.contains("mbalo") || q.contains("tinhlayo") ->
-            "Python is clean and easy to read. For daily Spaza or farm profit math: 'price = 15; count = 6; print(price * count)' calculates your subtotal immediately!"
-        q.contains("spaza") || q.contains("cart") || q.contains("shop") ->
-            "To build your Spaza cart, store added items in a list/array and add each item's price to a running total variable. Open the Projects tab to edit and test the Spaza Shop template!"
-        else ->
-            "In coding, breaking a task into small steps makes everything easy. Start with HTML for structure, add CSS for colors, and connect JavaScript for buttons. You can test every change in our offline simulator!"
-    }
-    return "$greetingPrefix$body"
+    return MultilingualAiEngine.generateResponse(
+        query = query,
+        requestedLang = langCode,
+        isOnline = true
+    )
 }

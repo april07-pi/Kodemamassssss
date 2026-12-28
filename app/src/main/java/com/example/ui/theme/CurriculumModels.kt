@@ -21,6 +21,8 @@ object CurriculumLocalization {
             putAll(curriculumAiDesignSteps)
             putAll(curriculumGithubWebSteps)
             putAll(curriculumGithubAppAiSteps)
+            putAll(curriculumProductiveSteps)
+            putAll(curriculumProductiveMoreSteps)
         }
     }
 
@@ -30,6 +32,7 @@ object CurriculumLocalization {
             putAll(curriculumPythonMobileQuizzes)
             putAll(curriculumAiDesignQuizzes)
             putAll(curriculumGithubQuizzes)
+            putAll(curriculumProductiveQuizzes)
         }
     }
 

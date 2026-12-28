@@ -5,13 +5,17 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Html
 import android.view.View
+import android.util.Base64
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import java.io.ByteArrayInputStream
+import java.security.SecureRandom
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -55,11 +59,79 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ui.theme.MamaTeal
 
+internal const val SIMULATOR_BASE_URL = "https://kodemamas.local/"
+private val SIMULATOR_ORIGIN = SIMULATOR_BASE_URL.trimEnd('/')
+private val cspNonceRandom = SecureRandom()
+
+internal fun generateCspNonce(): String {
+    val bytes = ByteArray(16)
+    cspNonceRandom.nextBytes(bytes)
+    return Base64.encodeToString(bytes, Base64.NO_WRAP)
+}
+
+/**
+ * Strict Content Security Policy for the offline simulator WebView.
+ * Blocks all external connections, plugins, base-uri overrides, form actions,
+ * and unauthorized inline scripts. Only app-generated `<style>` tags carrying
+ * the matching per-render [styleNonce] are permitted.
+ */
+internal fun buildSimulatorCsp(styleNonce: String): String {
+    return "default-src 'none'; " +
+        "script-src 'self'; " +
+        "style-src 'self' 'nonce-$styleNonce'; " +
+        "img-src 'self' data:; " +
+        "font-src 'self'; " +
+        "connect-src 'none'; " +
+        "object-src 'none'; " +
+        "base-uri 'none'; " +
+        "form-action 'none'; " +
+        "upgrade-insecure-requests;"
+}
+
+internal fun isAllowedSimulatorNavigation(url: String?): Boolean {
+    if (url.isNullOrBlank()) return false
+    return url == SIMULATOR_ORIGIN ||
+        url.startsWith(SIMULATOR_BASE_URL) ||
+        url == "about:blank"
+}
+
+internal fun isAllowedSimulatorRequest(url: String?): Boolean {
+    if (url.isNullOrBlank()) return false
+    val lower = url.lowercase()
+    return url == SIMULATOR_ORIGIN ||
+        url.startsWith(SIMULATOR_BASE_URL) ||
+        url == "about:blank" ||
+        lower.startsWith("data:image/")
+}
+
+internal fun injectCspIntoFullDocument(html: String, cspMetaTag: String): String {
+    val headOpenMatch = Regex("<head\\b[^>]*>", RegexOption.IGNORE_CASE).find(html)
+    if (headOpenMatch != null) {
+        val insertIndex = headOpenMatch.range.last + 1
+        return html.substring(0, insertIndex) + "\n  $cspMetaTag" + html.substring(insertIndex)
+    }
+    val htmlOpenMatch = Regex("<html\\b[^>]*>", RegexOption.IGNORE_CASE).find(html)
+    if (htmlOpenMatch != null) {
+        val insertIndex = htmlOpenMatch.range.last + 1
+        return html.substring(0, insertIndex) +
+            "\n<head>\n  $cspMetaTag\n</head>" +
+            html.substring(insertIndex)
+    }
+    return "<head>\n  $cspMetaTag\n</head>\n$html"
+}
+
 /**
  * Normalizes HTML fragments and non-HTML code snippets (Python, Kotlin, JS, CSS)
- * into clean, well-formed HTML documents so Chromium parses safely offline.
+ * into clean, well-formed HTML documents protected by a strict CSP so Chromium
+ * parses safely offline without external requests or unauthorized inline scripts.
  */
-fun formatSimulatorHtml(rawCode: String, consoleOutput: String = ""): String {
+fun formatSimulatorHtml(
+    rawCode: String,
+    consoleOutput: String = "",
+    styleNonce: String = generateCspNonce()
+): String {
+    val cspPolicy = buildSimulatorCsp(styleNonce)
+    val cspMetaTag = """<meta http-equiv="Content-Security-Policy" content="$cspPolicy" />"""
     val trimmed = rawCode.trim()
     if (trimmed.isEmpty()) {
         return """
@@ -67,8 +139,9 @@ fun formatSimulatorHtml(rawCode: String, consoleOutput: String = ""): String {
             <html>
             <head>
               <meta charset="utf-8" />
+              $cspMetaTag
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-              <style>
+              <style nonce="$styleNonce">
                 body { font-family: sans-serif; margin: 20px; color: #475569; background: #ffffff; }
               </style>
             </head>
@@ -82,7 +155,7 @@ fun formatSimulatorHtml(rawCode: String, consoleOutput: String = ""): String {
     val lower = trimmed.lowercase()
     val hasFullDocument = lower.contains("<!doctype") || lower.contains("<html")
     if (hasFullDocument) {
-        return trimmed
+        return injectCspIntoFullDocument(trimmed, cspMetaTag)
     }
 
     val htmlIndicators = listOf(
@@ -97,8 +170,9 @@ fun formatSimulatorHtml(rawCode: String, consoleOutput: String = ""): String {
             <html>
             <head>
               <meta charset="utf-8" />
+              $cspMetaTag
               <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-              <style>
+              <style nonce="$styleNonce">
                 body { font-family: -apple-system, Roboto, sans-serif; margin: 16px; color: #0f172a; background: #ffffff; line-height: 1.5; }
               </style>
             </head>
@@ -118,8 +192,9 @@ fun formatSimulatorHtml(rawCode: String, consoleOutput: String = ""): String {
         <html>
         <head>
           <meta charset="utf-8" />
+          $cspMetaTag
           <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-          <style>
+          <style nonce="$styleNonce">
             body { font-family: -apple-system, Roboto, sans-serif; margin: 16px; background: #f8fafc; color: #0f172a; }
             .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
             .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0f766e; margin-bottom: 6px; }
@@ -232,8 +307,25 @@ fun SafeOfflineWebView(
                                         request: WebResourceRequest?
                                     ): Boolean {
                                         val reqUrl = request?.url?.toString() ?: return true
-                                        return !reqUrl.startsWith("https://kodemamas.local") &&
-                                            !reqUrl.startsWith("about:blank")
+                                        return !isAllowedSimulatorNavigation(reqUrl)
+                                    }
+
+                                    override fun shouldInterceptRequest(
+                                        view: WebView?,
+                                        request: WebResourceRequest?
+                                    ): WebResourceResponse? {
+                                        val reqUrl = request?.url?.toString()
+                                        if (!isAllowedSimulatorRequest(reqUrl)) {
+                                            return WebResourceResponse(
+                                                "text/plain",
+                                                "UTF-8",
+                                                403,
+                                                "Blocked by offline security policy",
+                                                emptyMap(),
+                                                ByteArrayInputStream(ByteArray(0))
+                                            )
+                                        }
+                                        return super.shouldInterceptRequest(view, request)
                                     }
 
                                     override fun onRenderProcessGone(

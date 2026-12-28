@@ -191,6 +191,14 @@ class Repository(private val db: AppDatabase) {
             "design_1" -> "design_2"
             "design_2" -> "design_3"
             "design_3" -> "design_git_1"
+            "design_git_1" -> "prod_budget_1"
+            "prod_budget_1" -> "prod_invoice_1"
+            "prod_invoice_1" -> "prod_excel_1"
+            "prod_excel_1" -> "prod_cv_1"
+            "prod_cv_1" -> "prod_whatsapp_1"
+            "prod_whatsapp_1" -> "prod_security_1"
+            "prod_security_1" -> "prod_tasks_1"
+            "prod_tasks_1" -> "prod_ai_prod_1"
             else -> ""
         }
         if (nextId.isNotEmpty()) {
@@ -1457,6 +1465,9 @@ class Repository(private val db: AppDatabase) {
             )
             db.quizDao().insertQuizQuestions(allQuizzes)
         }
+
+        // 4b. Additively seed productive real-world lessons (never overwrites existing progress)
+        ProductiveLessonsData.seedProductiveLessonsIfNeeded(db)
 
         // 5. Prepopulate Coding Challenges
         val defaultChallenges = listOf(

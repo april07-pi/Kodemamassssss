@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests;" />
+  <title>KodeMamas — Code in Your Language</title>
+  <meta name="description" content="KodeMamas is an offline-first Android coding academy built in South Africa with 36 practical lessons, quizzes, and AI guidance across all 12 official South African languages." />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="#top" class="brand" aria-label="KodeMamas Home">
+        <span class="brand-mark" aria-hidden="true">KM</span>
+        <span class="brand-text">KodeMamas</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#languages">Languages</a>
+        <a href="#curriculum">Lessons</a>
+        <a href="#milestone">Milestone Card</a>
+        <a href="https://github.com/april07-pi/Kodemamassssss" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Built in Bloemfontein, South Africa</p>
+          <h1>Code in Your Language. Learn Anywhere. Build Your Future.</h1>
+          <p class="hero-subtitle">
+            KodeMamas is an offline-first Android coding academy empowering mothers, youth, and beginners with practical coding, digital productivity, and step-by-step GitHub project guides in all 12 official South African languages.
+          </p>
+          <div class="hero-actions">
+            <a href="https://github.com/april07-pi/Kodemamassssss" target="_blank" rel="noopener noreferrer" class="btn btn-primary">View Source on GitHub</a>
+            <a href="https://play.google.com/store/apps/details?id=com.aistudio.kodemamas.hftxyz" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Google Play Listing</a>
+          </div>
+          <dl class="stats-grid">
+            <div class="stat-card">
+              <dt>Lessons</dt>
+              <dd>36</dd>
+            </div>
+            <div class="stat-card">
+              <dt>SA Languages</dt>
+              <dd>12</dd>
+            </div>
+            <div class="stat-card">
+              <dt>GitHub Guides</dt>
+              <dd>7</dd>
+            </div>
+            <div class="stat-card">
+              <dt>Offline-First</dt>
+              <dd>100%</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="phone-preview" aria-label="KodeMamas app highlight preview">
+          <div class="phone-frame">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-screen">
+              <div class="mini-header">
+                <span class="mini-badge">OFFLINE READY</span>
+                <span class="mini-lang" id="hero-lang-label">isiZulu</span>
+              </div>
+              <p class="mini-kicker">AI Study Buddy</p>
+              <div class="mini-bubble mini-bubble-user">How do I build a monthly budget in Python?</div>
+              <div class="mini-bubble mini-bubble-ai" id="hero-ai-reply">
+                Yebo Mama! I-Python ilula kakhulu ezibalweni zesabelomali ne-stokvel: 'mali = 5000; izindleko = 3200; print("Okusele: R", mali - izindleko)'.
+              </div>
+              <div class="mini-progress-wrap">
+                <div class="mini-progress-meta">
+                  <span>Course Progress</span>
+                  <span>36 Lessons</span>
+                </div>
+                <div class="mini-progress-track">
+                  <div class="mini-progress-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="languages" class="section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Inclusive Tech Education</p>
+          <h2>Try the AI Study Buddy in All 12 Official South African Languages</h2>
+          <p>Select a language and topic below to preview how KodeMamas removes the English barrier completely—even offline.</p>
+        </div>
+
+        <div class="interactive-panel">
+          <div class="lang-pills" id="lang-pills" role="tablist" aria-label="Choose a South African language"></div>
+          <div class="topic-pills" id="topic-pills" role="group" aria-label="Choose a learning topic"></div>
+          <div class="reply-card">
+            <div class="reply-header">
+              <span class="reply-badge" id="selected-lang-badge">English (en)</span>
+              <span class="reply-topic" id="selected-topic-label">Python &amp; Budget</span>
+            </div>
+            <p class="reply-body" id="selected-reply-text"></p>
+            <p class="reply-note" id="selected-offline-note"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="curriculum" class="section section-alt">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Practical Curriculum</p>
+          <h2>36 Offline Lessons Across Web, Mobile, AI &amp; Everyday Productivity</h2>
+          <p>Every category includes hands-on exercises, quizzes, and a step-by-step GitHub project guide so learners publish real work.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="feature-card">
+            <span class="card-tag">HTML • 5 Lessons</span>
+            <h3>Web Storefronts &amp; Invoices</h3>
+            <p>Build responsive Spaza shop storefronts, booking forms, semantic media pages, printable client invoices, and publish via GitHub Pages.</p>
+          </article>
+          <article class="feature-card">
+            <span class="card-tag">CSS • 4 Lessons</span>
+            <h3>Mobile-First Styling</h3>
+            <p>Master colors, Flexbox, Grid shelves, and responsive layouts built for low-end smartphones plus a CSS portfolio GitHub project.</p>
+          </article>
+          <article class="feature-card">
+            <span class="card-tag">JavaScript • 6 Lessons</span>
+            <h3>Carts, WhatsApp &amp; Habits</h3>
+            <p>Code dynamic calculations, shopping carts, live APIs, WhatsApp order summaries, and daily task checklists.</p>
+          </article>
+          <article class="feature-card">
+            <span class="card-tag">Python • 5 Lessons</span>
+            <h3>Budgets, Stokvels &amp; Inventory</h3>
+            <p>Track farm harvests, Spaza stock, monthly budgets, yearly stokvel payouts, and automated receipt generators.</p>
+          </article>
+          <article class="feature-card">
+            <span class="card-tag">Mobile Dev • 5 Lessons</span>
+            <h3>Android Compose &amp; Safety</h3>
+            <p>Learn Jetpack Compose UI, state, offline-first Room databases, safe keystores, strong passphrases, and scam protection.</p>
+          </article>
+          <article class="feature-card">
+            <span class="card-tag">Data &amp; AI • 6 Lessons</span>
+            <h3>Profit Analytics &amp; Smart Prompts</h3>
+            <p>Analyze CSV sales margins, write 4-part AI prompts for work and study, protect `.env` secrets, and fact-check responsibly.</p>
+          </article>
+          <article class="feature-card">
+            <span class="card-tag">Design • 5 Lessons</span>
+            <h3>Accessible UI &amp; Tech CVs</h3>
+            <p>Create inclusive 12-language interfaces, translate wireframes to Compose, craft ATS-friendly tech CVs, and review Pull Requests.</p>
+          </article>
+          <article class="feature-card feature-card-accent">
+            <span class="card-tag">Security &amp; Offline</span>
+            <h3>Built for Trust &amp; Resilience</h3>
+            <p>HTTPS-only networking, strict offline WebView Content Security Policy, non-destructive Room migrations, and PBKDF2-HMAC-SHA256 hashing.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="milestone" class="section">
+      <div class="container milestone-grid">
+        <div>
+          <p class="eyebrow">Share Every Win</p>
+          <h2>9:16 Milestone Cards for WhatsApp Status, TikTok &amp; Stories</h2>
+          <p class="section-text">
+            When a learner completes a concept, KodeMamas generates a clean vertical milestone card celebrating their name, chosen South African language, and achievement—complete with a subtle Play Store cue to inspire the next learner.
+          </p>
+          <div class="milestone-controls">
+            <label for="learner-name-input">Preview learner name</label>
+            <input id="learner-name-input" type="text" maxlength="40" value="Thandi" placeholder="Enter a name" />
+            <label for="learner-concept-select">Completed concept</label>
+            <select id="learner-concept-select">
+              <option value="Loops">Loops</option>
+              <option value="Monthly Budget & Stokvel Tracker">Monthly Budget &amp; Stokvel Tracker</option>
+              <option value="Digital Invoice & Receipt Maker">Digital Invoice &amp; Receipt Maker</option>
+              <option value="GitHub Project: Publish Spaza Website">GitHub Project: Publish Spaza Website</option>
+              <option value="AI Productivity Prompts">AI Productivity Prompts</option>
+            </select>
+            <label for="learner-lang-select">Language</label>
+            <select id="learner-lang-select"></select>
+          </div>
+        </div>
+
+        <div class="milestone-card-wrap">
+          <div class="milestone-card">
+            <div class="milestone-top">
+              <span class="milestone-pill">MILESTONE UNLOCKED</span>
+              <span class="milestone-logo">KM</span>
+            </div>
+            <div class="milestone-center">
+              <p class="milestone-kicker" id="card-badge">Coded in isiZulu</p>
+              <h3 class="milestone-headline" id="card-headline">Thandi finished Loops in isiZulu</h3>
+              <p class="milestone-sub">Code in Your Language. Learn Anywhere. Build Your Future.</p>
+            </div>
+            <div class="milestone-footer">
+              <span class="milestone-brand">KodeMamas</span>
+              <span class="milestone-link">play.google.com/store/apps/details?id=com.aistudio.kodemamas.hftxyz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <p class="footer-brand">KodeMamas</p>
+        <p class="footer-meta">Solo Founder &amp; Developer: <strong>Nokwazi Nobuhle Xaba</strong> • Bloemfontein, Free State</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/april07-pi" target="_blank" rel="noopener noreferrer">@april07-pi on GitHub</a>
+        <span class="footer-copy">&copy; <span id="current-year">2026</span> KodeMamas</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
